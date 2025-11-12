@@ -1,6 +1,6 @@
 # PhysioApp
 
-PhysioApp is an application designed to support physiotherapy exercises.Its implementation is based on the existing specifications for the project.
+PhysioApp is an application designed to support physiotherapy exercises. Its implementation is based on the existing specifications for the project.
 
 PhysioApp is a web application designed to support physiotherapy exercises. 
 This project is implemented based on the requirements specified in the project specification (Pflichtenheft).
