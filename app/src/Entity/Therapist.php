@@ -17,13 +17,13 @@ class Therapist
 
     #[ORM\ManyToOne(inversedBy: 'therapists')]
     #[ORM\JoinColumn(nullable: false)]
-    private ?Practice $practice = null;
+    private Practice $practice;
 
     #[ORM\Column(length: 255)]
-    private ?string $subject = null;
+    private string $subject;
 
     #[ORM\Column(length: 255)]
-    private ?string $qualifications = null;
+    private string $qualifications;
 
     /**
      * @var Collection<int, Patient>
@@ -37,8 +37,11 @@ class Therapist
     #[ORM\OneToMany(targetEntity: Appointment::class, mappedBy: 'therapist', cascade: ['persist', 'remove'])]
     private Collection $appointments;
 
-    public function __construct()
+    public function __construct(Practice $practice, string $subject, string $qualifications)
     {
+        $this->practice = $practice;
+        $this->subject = $subject;
+        $this->qualifications = $qualifications;
         $this->patients = new ArrayCollection();
         $this->appointments = new ArrayCollection();
     }
@@ -48,18 +51,18 @@ class Therapist
         return $this->id;
     }
 
-    public function getPractice(): ?Practice
+    public function getPractice(): Practice
     {
         return $this->practice;
     }
 
-    public function setPractice(?Practice $practice): static
+    public function setPractice(Practice $practice): static
     {
         $this->practice = $practice;
         return $this;
     }
 
-    public function getSubject(): ?string
+    public function getSubject(): string
     {
         return $this->subject;
     }
@@ -70,7 +73,7 @@ class Therapist
         return $this;
     }
 
-    public function getQualifications(): ?string
+    public function getQualifications(): string
     {
         return $this->qualifications;
     }
@@ -128,12 +131,7 @@ class Therapist
 
     public function removeAppointment(Appointment $appointment): static
     {
-        if ($this->appointments->removeElement($appointment)) {
-            if ($appointment->getTherapist() === $this) {
-                $appointment->setTherapist(null);
-            }
-        }
-
+        $this->appointments->removeElement($appointment);
         return $this;
     }
 }

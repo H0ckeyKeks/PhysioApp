@@ -16,19 +16,19 @@ class HealthInsurance
     private ?int $id = null;
 
     #[ORM\Column(length: 255)]
-    private ?string $name = null;
+    private string $name;
 
     #[ORM\Column(length: 255)]
-    private ?string $street = null;
+    private string $street;
 
     #[ORM\Column(length: 10)]
-    private ?string $streetNumber = null;
+    private string $streetNumber;
 
     #[ORM\Column(length: 10)]
-    private ?string $zipcode = null;
+    private string $zipcode;
 
     #[ORM\Column(length: 255)]
-    private ?string $city = null;
+    private string $city;
 
     /**
      * @var Collection<int, Patient>
@@ -36,8 +36,13 @@ class HealthInsurance
     #[ORM\OneToMany(targetEntity: Patient::class, mappedBy: 'healthInsurance')]
     private Collection $patients;
 
-    public function __construct()
+    public function __construct(string $name, string $street, string $streetNumber, string $zipcode, string $city)
     {
+        $this->name = $name;
+        $this->street = $street;
+        $this->streetNumber = $streetNumber;
+        $this->zipcode = $zipcode;
+        $this->city = $city;
         $this->patients = new ArrayCollection();
     }
 
@@ -46,7 +51,7 @@ class HealthInsurance
         return $this->id;
     }
 
-    public function getName(): ?string
+    public function getName(): string
     {
         return $this->name;
     }
@@ -58,7 +63,7 @@ class HealthInsurance
         return $this;
     }
 
-    public function getStreet(): ?string
+    public function getStreet(): string
     {
         return $this->street;
     }
@@ -70,7 +75,7 @@ class HealthInsurance
         return $this;
     }
 
-    public function getStreetNumber(): ?string
+    public function getStreetNumber(): string
     {
         return $this->streetNumber;
     }
@@ -82,7 +87,7 @@ class HealthInsurance
         return $this;
     }
 
-    public function getZipcode(): ?string
+    public function getZipcode(): string
     {
         return $this->zipcode;
     }
@@ -94,7 +99,7 @@ class HealthInsurance
         return $this;
     }
 
-    public function getCity(): ?string
+    public function getCity(): string
     {
         return $this->city;
     }

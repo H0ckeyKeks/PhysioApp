@@ -16,7 +16,7 @@ class Role
     private ?int $id = null;
 
     #[ORM\Column(length: 255)]
-    private ?string $rolename = null;
+    private string $rolename;
 
     /**
      * @var Collection<int, User>
@@ -24,8 +24,9 @@ class Role
     #[ORM\OneToMany(targetEntity: User::class, mappedBy: 'role')]
     private Collection $users;
 
-    public function __construct()
+    public function __construct(string $rolename)
     {
+        $this->rolename = $rolename;
         $this->users = new ArrayCollection();
     }
 
@@ -34,7 +35,7 @@ class Role
         return $this->id;
     }
 
-    public function getRolename(): ?string
+    public function getRolename(): string
     {
         return $this->rolename;
     }
@@ -62,11 +63,11 @@ class Role
         return $this;
     }
 
-    public function removeUser(User $user): static
+    public function removeUser(User $user, Role $newRole): static
     {
         if ($this->users->removeElement($user)) {
             if ($user->getRole() === $this) {
-                $user->setRole(null);
+                $newRole->addUser($user);
             }
         }
         return $this;

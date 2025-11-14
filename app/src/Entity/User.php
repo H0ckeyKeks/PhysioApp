@@ -5,9 +5,11 @@ namespace App\Entity;
 use App\Repository\UserRepository;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
+use Symfony\Component\Security\Core\User\UserInterface;
 
 #[ORM\Entity(repositoryClass: UserRepository::class)]
-class User
+class User implements UserInterface, PasswordAuthenticatedUserInterface
 {
     #[ORM\Id]
     #[ORM\GeneratedValue]
@@ -15,10 +17,10 @@ class User
     private ?int $id = null;
 
     #[ORM\Column(length: 255)]
-    private ?string $name = null;
+    private string $name;
 
     #[ORM\Column(length: 255)]
-    private ?string $passwordHash = null;
+    private string $passwordHash;
 
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $passwordCode = null;
@@ -28,18 +30,25 @@ class User
 
     #[ORM\ManyToOne(inversedBy: 'users')]
     #[ORM\JoinColumn(nullable: false)]
-    private ?Role $role = null;
+    private Role $role;
 
     #[ORM\ManyToOne(inversedBy: 'users')]
     #[ORM\JoinColumn(nullable: false)]
-    private ?Practice $practice = null;
+    private Practice $practice;
+
+    public function __construct(string $name, string $passwordHash, Role $role, Practice $practice) {
+        $this->name = $name;
+        $this->passwordHash = $passwordHash;
+        $this->role = $role;
+        $this->practice = $practice;
+    }
 
     public function getId(): ?int
     {
         return $this->id;
     }
 
-    public function getName(): ?string
+    public function getName(): string
     {
         return $this->name;
     }
@@ -50,7 +59,7 @@ class User
         return $this;
     }
 
-    public function getPasswordHash(): ?string
+    public function getPasswordHash(): string
     {
         return $this->passwordHash;
     }
@@ -83,25 +92,49 @@ class User
         return $this;
     }
 
-    public function getRole(): ?Role
+    public function getRole(): Role
     {
         return $this->role;
     }
 
-    public function setRole(?Role $role): static
+    public function setRole(Role $role): static
     {
         $this->role = $role;
         return $this;
     }
 
-    public function getPractice(): ?Practice
+    public function getPractice(): Practice
     {
         return $this->practice;
     }
 
-    public function setPractice(?Practice $practice): static
+    public function setPractice(Practice $practice): static
     {
         $this->practice = $practice;
         return $this;
+    }
+
+    // Functions which are essential for Symfony Security
+    public function getPassword(): string
+    {
+        return $this->passwordHash;
+    }
+
+    public function getUserIdentifier(): string{
+        return $this->name;
+    }
+
+    // Deleting temporary sensible data
+    public function eraseCredentials(): void{
+        $this->passwordCode = null;
+    }
+
+    // Return roles from role entity
+    public function getRoles(): array{
+        $roles = [$this->role->getRolename()];
+
+        $roles[] = 'ROLE_USER';
+
+        return array_unique($roles);
     }
 }

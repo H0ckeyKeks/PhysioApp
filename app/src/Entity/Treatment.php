@@ -18,11 +18,11 @@ class Treatment
 
     #[ORM\ManyToOne(inversedBy: 'treatments')]
     #[ORM\JoinColumn(nullable: false)]
-    private ?Room $room = null;
+    private Room $room;
 
     #[ORM\ManyToOne(inversedBy: 'treatments')]
     #[ORM\JoinColumn(nullable: false)]
-    private ?Patient $patient = null;
+    private Patient $patient;
 
     #[ORM\Column(nullable: true)]
     private ?\DateTimeImmutable $date = null;
@@ -35,17 +35,17 @@ class Treatment
 
 
     #[ORM\OneToOne(mappedBy: 'treatment', cascade: ['persist', 'remove'])]
-    private ?Signature $signature = null;
+    private Signature $signature;
 
     /**
      * @var Collection<int, Note>
      */
-    #[ORM\OneToMany(targetEntity: Note::class, mappedBy: 'treatment', cascade: ['persist', 'remove'])]
+    #[ORM\OneToMany(targetEntity: Note::class, mappedBy: 'treatment', cascade: ['persist'], orphanRemoval: true)]
     private Collection $notes;
 
     #[ORM\ManyToOne(inversedBy: 'treatments')]
     #[ORM\JoinColumn(nullable: false)]
-    private ?Prescription $prescription = null;
+    private Prescription $prescription;
 
     /**
      * @var Collection<int, Appointment>
@@ -53,12 +53,15 @@ class Treatment
     #[ORM\OneToMany(targetEntity: Appointment::class, mappedBy: 'treatment', cascade: ['persist', 'remove'])]
     private Collection $appointments;
 
-    // Beziehung zu TherapyReport (One-to-One)
     #[ORM\OneToOne(mappedBy: 'treatment', cascade: ['persist', 'remove'])]
     private ?TherapyReport $therapyReport = null;
 
-    public function __construct()
+    public function __construct(Room $room, Patient $patient, Signature $signature, Prescription $prescription)
     {
+        $this->room = $room;
+        $this->patient = $patient;
+        $this->signature = $signature;
+        $this->prescription = $prescription;
         $this->notes = new ArrayCollection();
         $this->appointments = new ArrayCollection();
     }
@@ -68,23 +71,23 @@ class Treatment
         return $this->id;
     }
 
-    public function getRoom(): ?Room
+    public function getRoom(): Room
     {
         return $this->room;
     }
 
-    public function setRoom(?Room $room): self
+    public function setRoom(Room $room): static
     {
         $this->room = $room;
         return $this;
     }
 
-    public function getPatient(): ?Patient
+    public function getPatient(): Patient
     {
         return $this->patient;
     }
 
-    public function setPatient(?Patient $patient): static
+    public function setPatient(Patient $patient): static
     {
         $this->patient = $patient;
         return $this;
@@ -123,23 +126,19 @@ class Treatment
         return $this;
     }
 
-    public function getSignature(): ?Signature
+    public function getSignature(): Signature
     {
         return $this->signature;
     }
 
-    public function setSignature(?Signature $signature): static
+    public function setSignature(Signature $signature): static
     {
-        // Entfernt die Zuordnung auf beiden Seiten korrekt
-        if ($signature === null && $this->signature !== null) {
-            $this->signature->setTreatment(null);
-        }
+        $this->signature = $signature;
 
-        if ($signature !== null && $signature->getTreatment() !== $this) {
+        if ($signature->getTreatment() !== $this) {
             $signature->setTreatment($this);
         }
 
-        $this->signature = $signature;
         return $this;
     }
 
@@ -163,21 +162,16 @@ class Treatment
 
     public function removeNote(Note $note): static
     {
-        if ($this->notes->removeElement($note)) {
-            if ($note->getTreatment() === $this) {
-                $note->setTreatment(null);
-            }
-        }
-
+        $this->notes->removeElement($note);
         return $this;
     }
 
-    public function getPrescription(): ?Prescription
+    public function getPrescription(): Prescription
     {
         return $this->prescription;
     }
 
-    public function setPrescription(?Prescription $prescription): static
+    public function setPrescription(Prescription $prescription): static
     {
         $this->prescription = $prescription;
         return $this;
@@ -203,12 +197,7 @@ class Treatment
 
     public function removeAppointment(Appointment $appointment): static
     {
-        if ($this->appointments->removeElement($appointment)) {
-            if ($appointment->getTreatment() === $this) {
-                $appointment->setTreatment(null);
-            }
-        }
-
+        $this->appointments->removeElement($appointment);
         return $this;
     }
 

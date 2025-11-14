@@ -16,7 +16,7 @@ class Note
 
     #[ORM\ManyToOne(inversedBy: 'notes')]
     #[ORM\JoinColumn(nullable: false)]
-    private ?Treatment $treatment = null;
+    private Treatment $treatment;
 
     #[ORM\Column(type: Types::TEXT, nullable: true)]
     private ?string $text = null;
@@ -27,17 +27,21 @@ class Note
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $createdBy = null;
 
+    public function __construct(Treatment $treatment){
+        $this->treatment = $treatment;
+    }
+
     public function getId(): ?int
     {
         return $this->id;
     }
 
-    public function getTreatment(): ?Treatment
+    public function getTreatment(): Treatment
     {
         return $this->treatment;
     }
 
-    public function setTreatment(?Treatment $treatment): static
+    public function setTreatment(Treatment $treatment): static
     {
         $this->treatment = $treatment;
 

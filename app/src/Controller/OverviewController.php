@@ -8,7 +8,7 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 
 class OverviewController extends AbstractController
 {
-    #[Route('/', name: "app_overview_index")]
+    #[Route('/', name: "overview")]
     // #[Route('/dashboard/overview')]
     public function index(): Response
     {

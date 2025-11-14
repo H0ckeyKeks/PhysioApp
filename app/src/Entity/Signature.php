@@ -15,19 +15,22 @@ class Signature
 
     #[ORM\OneToOne(inversedBy: 'signature', cascade: ['persist', 'remove'])]
     #[ORM\JoinColumn(nullable: false)]
-    private ?Treatment $treatment = null;
+    private Treatment $treatment;
 
     #[ORM\Column(length: 255)]
-    private ?string $type = null;
+    private string $type;
 
     #[ORM\Column(type: 'text')]
-    private ?string $signature = null;
+    private string $signature;
 
     #[ORM\Column(type: 'datetime_immutable')]
-    private ?\DateTimeImmutable $createdAt = null;
+    private \DateTimeImmutable $createdAt;
 
-    public function __construct()
+    public function __construct(Treatment $treatment, string $type, string $signature)
     {
+        $this->treatment = $treatment;
+        $this->type = $type;
+        $this->signature = $signature;
         $this->createdAt = new \DateTimeImmutable();
     }
 
@@ -36,18 +39,18 @@ class Signature
         return $this->id;
     }
 
-    public function getTreatment(): ?Treatment
+    public function getTreatment(): Treatment
     {
         return $this->treatment;
     }
 
-    public function setTreatment(?Treatment $treatment): static
+    public function setTreatment(Treatment $treatment): static
     {
         $this->treatment = $treatment;
         return $this;
     }
 
-    public function getType(): ?string
+    public function getType(): string
     {
         return $this->type;
     }
@@ -58,7 +61,7 @@ class Signature
         return $this;
     }
 
-    public function getSignature(): ?string
+    public function getSignature(): string
     {
         return $this->signature;
     }
@@ -69,7 +72,7 @@ class Signature
         return $this;
     }
 
-    public function getCreatedAt(): ?\DateTimeImmutable
+    public function getCreatedAt(): \DateTimeImmutable
     {
         return $this->createdAt;
     }

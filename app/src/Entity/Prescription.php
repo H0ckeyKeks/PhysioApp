@@ -18,7 +18,7 @@ class Prescription
 
     #[ORM\ManyToOne(inversedBy: 'prescriptions')]
     #[ORM\JoinColumn(nullable: false)]
-    private ?Patient $patient = null;
+    private Patient $patient;
 
     /**
      * @var Collection<int, Treatment>
@@ -27,28 +27,36 @@ class Prescription
     private Collection $treatments;
 
     #[ORM\Column(length: 255)]
-    private ?string $type = null;
+    private string $type;
 
     #[ORM\Column(length: 255)]
-    private ?string $diagnosis = null;
+    private string $diagnosis;
 
     #[ORM\Column(length: 255)]
-    private ?string $prescribingPhysician = null;
+    private string $prescribingPhysician;
 
     #[ORM\Column(type: Types::DATE_IMMUTABLE)]
-    private ?\DateTimeImmutable $date = null;
+    private \DateTimeImmutable $date;
 
     #[ORM\Column]
-    private ?int $numberOfTreatments = null;
+    private int $numberOfTreatments;
 
     #[ORM\Column]
-    private ?float $prescriptionCost = null;
+    private float $prescriptionCost;
 
     #[ORM\Column(length: 255)]
-    private ?string $status = null;
+    private string $status;
 
-    public function __construct()
+    public function __construct(Patient $patient, string $type, string $diagnosis, string $prescribingPhysician, \DateTimeImmutable $date, int $numberOfTreatments, string $prescriptionCost, string $status)
     {
+        $this->patient = $patient;
+        $this->type = $type;
+        $this->diagnosis = $diagnosis;
+        $this->prescribingPhysician = $prescribingPhysician;
+        $this->date = $date;
+        $this->numberOfTreatments = $numberOfTreatments;
+        $this->prescriptionCost = $prescriptionCost;
+        $this->status = $status;
         $this->treatments = new ArrayCollection();
     }
 
@@ -57,7 +65,7 @@ class Prescription
         return $this->id;
     }
 
-    public function getPatient(): ?Patient
+    public function getPatient(): Patient
     {
         return $this->patient;
     }
@@ -99,7 +107,7 @@ class Prescription
         return $this;
     }
 
-    public function getType(): ?string
+    public function getType(): string
     {
         return $this->type;
     }
@@ -111,7 +119,7 @@ class Prescription
         return $this;
     }
 
-    public function getDiagnosis(): ?string
+    public function getDiagnosis(): string
     {
         return $this->diagnosis;
     }
@@ -123,7 +131,7 @@ class Prescription
         return $this;
     }
 
-    public function getPrescribingPhysician(): ?string
+    public function getPrescribingPhysician(): string
     {
         return $this->prescribingPhysician;
     }
@@ -135,7 +143,7 @@ class Prescription
         return $this;
     }
 
-    public function getDate(): ?\DateTimeImmutable
+    public function getDate(): \DateTimeImmutable
     {
         return $this->date;
     }
@@ -147,7 +155,7 @@ class Prescription
         return $this;
     }
 
-    public function getNumberOfTreatments(): ?int
+    public function getNumberOfTreatments(): int
     {
         return $this->numberOfTreatments;
     }
@@ -159,7 +167,7 @@ class Prescription
         return $this;
     }
 
-    public function getPrescriptionCost(): ?float
+    public function getPrescriptionCost(): float
     {
         return $this->prescriptionCost;
     }
@@ -171,7 +179,7 @@ class Prescription
         return $this;
     }
 
-    public function getStatus(): ?string
+    public function getStatus(): string
     {
         return $this->status;
     }

@@ -24,37 +24,37 @@ class Patient
 
     #[ORM\ManyToOne(inversedBy: 'patients')]
     #[ORM\JoinColumn(nullable: false)]
-    private ?HealthInsurance $healthInsurance = null;
+    private HealthInsurance $healthInsurance;
 
     #[ORM\Column(length: 255)]
-    private ?string $surname = null;
+    private string $surname;
 
     #[ORM\Column(length: 255)]
-    private ?string $name = null;
+    private string $name;
 
     #[ORM\Column(length: 10)]
-    private ?String $dateOfBirth = null;
+    private string $dateOfBirth;
 
     #[ORM\Column(length: 255)]
-    private ?string $street = null;
+    private string $street;
 
     #[ORM\Column(length: 10)]
-    private ?string $streetNumber = null;
+    private string $streetNumber;
 
     #[ORM\Column(length: 10)]
-    private ?string $zipcode = null;
+    private string $zipcode;
 
     #[ORM\Column(length: 255)]
-    private ?string $city = null;
+    private string $city;
 
     #[ORM\Column(length: 20)]
-    private ?string $telephone = null;
+    private string $telephone;
 
     #[ORM\Column(length: 255)]
-    private ?string $email = null;
+    private string $email;
 
     #[ORM\Column(length: 255)]
-    private ?string $insuranceNumber = null;
+    private string $insuranceNumber;
 
     /**
      * @var Collection<int, Treatment>
@@ -74,8 +74,19 @@ class Patient
     #[ORM\OneToMany(targetEntity: Appointment::class, mappedBy: 'patient')]
     private Collection $appointments;
 
-    public function __construct()
+    public function __construct(HealthInsurance $healthInsurance, string $surname, string $name, string $dateOfBirth, string $street, string $streetNumber, string $zipcode, string $city, string $telephone, string $email, string $insuranceNumber)
     {
+        $this->healthInsurance = $healthInsurance;
+        $this->surname = $surname;
+        $this->name = $name;
+        $this->dateOfBirth = $dateOfBirth;
+        $this->street = $street;
+        $this->streetNumber = $streetNumber;
+        $this->zipcode = $zipcode;
+        $this->city = $city;
+        $this->telephone = $telephone;
+        $this->email = $email;
+        $this->insuranceNumber = $insuranceNumber;
         $this->therapists = new ArrayCollection();
         $this->treatments = new ArrayCollection();
         $this->prescriptions = new ArrayCollection();
@@ -111,19 +122,19 @@ class Patient
         return $this;
     }
 
-    public function getHealthInsurance(): ?HealthInsurance
+    public function getHealthInsurance(): HealthInsurance
     {
         return $this->healthInsurance;
     }
 
-    public function setHealthInsurance(?HealthInsurance $healthInsurance): static
+    public function setHealthInsurance(HealthInsurance $healthInsurance): static
     {
         $this->healthInsurance = $healthInsurance;
 
         return $this;
     }
 
-    public function getSurname(): ?string
+    public function getSurname(): string
     {
         return $this->surname;
     }
@@ -135,7 +146,7 @@ class Patient
         return $this;
     }
 
-    public function getName(): ?string
+    public function getName(): string
     {
         return $this->name;
     }
@@ -147,7 +158,7 @@ class Patient
         return $this;
     }
 
-    public function getDateOfBirth(): ?string
+    public function getDateOfBirth(): string
     {
         return $this->dateOfBirth;
     }
@@ -159,7 +170,7 @@ class Patient
         return $this;
     }
 
-    public function getStreet(): ?string
+    public function getStreet(): string
     {
         return $this->street;
     }
@@ -171,7 +182,7 @@ class Patient
         return $this;
     }
 
-    public function getStreetNumber(): ?string
+    public function getStreetNumber(): string
     {
         return $this->streetNumber;
     }
@@ -183,7 +194,7 @@ class Patient
         return $this;
     }
 
-    public function getZipcode(): ?string
+    public function getZipcode(): string
     {
         return $this->zipcode;
     }
@@ -195,7 +206,7 @@ class Patient
         return $this;
     }
 
-    public function getCity(): ?string
+    public function getCity(): string
     {
         return $this->city;
     }
@@ -207,7 +218,7 @@ class Patient
         return $this;
     }
 
-    public function getTelephone(): ?string
+    public function getTelephone(): string
     {
         return $this->telephone;
     }
@@ -219,7 +230,7 @@ class Patient
         return $this;
     }
 
-    public function getEmail(): ?string
+    public function getEmail(): string
     {
         return $this->email;
     }
@@ -231,7 +242,7 @@ class Patient
         return $this;
     }
 
-    public function getInsuranceNumber(): ?string
+    public function getInsuranceNumber(): string
     {
         return $this->insuranceNumber;
     }
@@ -251,25 +262,19 @@ class Patient
         return $this->treatments;
     }
 
-    public function addPatient(Treatment $patient): static
+    public function addTreatment(Treatment $treatment): static
     {
-        if (!$this->treatments->contains($patient)) {
-            $this->treatments->add($patient);
-            $patient->setPatient($this);
+        if (!$this->treatments->contains($treatment)) {
+            $this->treatments->add($treatment);
+            $treatment->setPatient($this);
         }
 
         return $this;
     }
 
-    public function removePatient(Treatment $patient): static
+    public function removeTreatment(Treatment $treatment): static
     {
-        if ($this->treatments->removeElement($patient)) {
-            // set the owning side to null (unless already changed)
-            if ($patient->getPatient() === $this) {
-                $patient->setPatient(null);
-            }
-        }
-
+        $this->treatments->removeElement($treatment);
         return $this;
     }
 
@@ -281,22 +286,22 @@ class Patient
         return $this->prescriptions;
     }
 
-    public function addPatientID(Prescription $patientID): static
+    public function addPrescription(Prescription $prescription): static
     {
-        if (!$this->prescriptions->contains($patientID)) {
-            $this->prescriptions->add($patientID);
-            $patientID->setPatient($this);
+        if (!$this->prescriptions->contains($prescription)) {
+            $this->prescriptions->add($prescription);
+            $prescription->setPatient($this);
         }
 
         return $this;
     }
 
-    public function removePatientID(Prescription $patientID): static
+    public function removePrescription(Prescription $prescription): static
     {
-        if ($this->prescriptions->removeElement($patientID)) {
+        if ($this->prescriptions->removeElement($prescription)) {
             // set the owning side to null (unless already changed)
-            if ($patientID->getPatient() === $this) {
-                $patientID->setPatient(null);
+            if ($prescription->getPatient() === $this) {
+                $prescription->setPatient(null);
             }
         }
 
@@ -323,13 +328,7 @@ class Patient
 
     public function removeAppointment(Appointment $appointment): static
     {
-        if ($this->appointments->removeElement($appointment)) {
-            // set the owning side to null (unless already changed)
-            if ($appointment->getPatient() === $this) {
-                $appointment->setPatient(null);
-            }
-        }
-
+        $this->appointments->removeElement($appointment);
         return $this;
     }
 }

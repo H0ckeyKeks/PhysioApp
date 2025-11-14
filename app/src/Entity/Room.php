@@ -17,19 +17,19 @@ class Room
 
     #[ORM\ManyToOne(inversedBy: 'rooms')]
     #[ORM\JoinColumn(nullable: false)]
-    private ?Practice $practice = null;
+    private Practice $practice;
 
     #[ORM\Column(length: 255)]
-    private ?string $label = null;
+    private string $label;
 
     #[ORM\Column(length: 255)]
-    private ?string $equipment = null;
+    private string $equipment;
 
     #[ORM\Column]
-    private ?int $capacity = null;
+    private int $capacity;
 
     #[ORM\Column]
-    private ?bool $availability = null;
+    private bool $availability;
 
     /**
      * @var Collection<int, Treatment>
@@ -43,8 +43,13 @@ class Room
     #[ORM\OneToMany(targetEntity: Appointment::class, mappedBy: 'room')]
     private Collection $appointments;
 
-    public function __construct()
+    public function __construct(Practice $practice, string $label, string $equipment, int $capacity, bool $availability)
     {
+        $this->practice = $practice;
+        $this->label = $label;
+        $this->equipment = $equipment;
+        $this->capacity = $capacity;
+        $this->availability = $availability;
         $this->treatments = new ArrayCollection();
         $this->appointments = new ArrayCollection();
     }
@@ -54,18 +59,18 @@ class Room
         return $this->id;
     }
 
-    public function getPractice(): ?Practice
+    public function getPractice(): Practice
     {
         return $this->practice;
     }
 
-    public function setPractice(?Practice $practice): static
+    public function setPractice(Practice $practice): static
     {
         $this->practice = $practice;
         return $this;
     }
 
-    public function getLabel(): ?string
+    public function getLabel(): string
     {
         return $this->label;
     }
@@ -76,7 +81,7 @@ class Room
         return $this;
     }
 
-    public function getEquipment(): ?string
+    public function getEquipment(): string
     {
         return $this->equipment;
     }
@@ -87,7 +92,7 @@ class Room
         return $this;
     }
 
-    public function getCapacity(): ?int
+    public function getCapacity(): int
     {
         return $this->capacity;
     }
@@ -98,7 +103,7 @@ class Room
         return $this;
     }
 
-    public function isAvailability(): ?bool
+    public function isAvailability(): bool
     {
         return $this->availability;
     }
@@ -121,18 +126,14 @@ class Room
     {
         if (!$this->treatments->contains($treatment)) {
             $this->treatments->add($treatment);
-            $treatment->setTreatmentRoom($this);
+            $treatment->setRoom($this);
         }
         return $this;
     }
 
     public function removeTreatment(Treatment $treatment): static
     {
-        if ($this->treatments->removeElement($treatment)) {
-            if ($treatment->getTreatmentRoom() === $this) {
-                $treatment->setTreatmentRoom(null);
-            }
-        }
+        $this->treatments->removeElement($treatment);
         return $this;
     }
 
@@ -155,11 +156,7 @@ class Room
 
     public function removeAppointment(Appointment $appointment): static
     {
-        if ($this->appointments->removeElement($appointment)) {
-            if ($appointment->getRoom() === $this) {
-                $appointment->setRoom(null);
-            }
-        }
+        $this->appointments->removeElement($appointment);
         return $this;
     }
 }

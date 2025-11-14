@@ -15,98 +15,113 @@ class Appointment
 
     #[ORM\ManyToOne(inversedBy: 'appointments')]
     #[ORM\JoinColumn(nullable: false)]
-    private ?Therapist $therapist = null;
+    private Therapist $therapist;
 
     #[ORM\ManyToOne(inversedBy: 'appointments')]
     #[ORM\JoinColumn(nullable: false)]
-    private ?Patient $patient = null;
+    private Patient $patient;
 
     #[ORM\ManyToOne(inversedBy: 'appointments')]
     #[ORM\JoinColumn(nullable: false)]
-    private ?Room $room = null;
+    private Room $room;
 
     #[ORM\ManyToOne(inversedBy: 'appointments')]
     #[ORM\JoinColumn(nullable: false)]
-    private ?Treatment $treatment = null;
+    private Treatment $treatment;
 
     #[ORM\Column(length: 255)]
-    private ?string $title = null;
+    private string $title;
 
     #[ORM\Column(length: 255)]
-    private ?string $description = null;
+    private string $description;
 
     #[ORM\Column]
-    private ?\DateTime $start = null;
+    private \DateTime $start;
 
     #[ORM\Column]
-    private ?\DateTime $end = null;
+    private \DateTime $end;
 
     #[ORM\Column(length: 255)]
-    private ?string $status = null;
+    private string $status;
 
     #[ORM\Column]
-    private ?\DateTimeImmutable $createdAt = null;
+    private \DateTimeImmutable $createdAt;
 
     #[ORM\Column(type: "datetime_immutable", nullable: true)]
     private ?\DateTimeImmutable $updatedAt = null;
 
     #[ORM\Column(length: 255)]
-    private ?string $createdBy = null;
+    private string $createdBy;
+
+
+    public function __construct(Therapist $therapist, Patient $patient, Room $room, Treatment $treatment, string $title, string $description, \DateTime $start, \DateTime $end, string $status, \DateTimeImmutable $createdAt, string $createdBy){
+        $this->therapist = $therapist;
+        $this->patient = $patient;
+        $this->room = $room;
+        $this->treatment = $treatment;
+        $this->title = $title;
+        $this->description = $description;
+        $this->start = $start;
+        $this->end = $end;
+        $this->status = $status;
+        $this->createdAt = $createdAt;
+        $this->createdBy = $createdBy;
+    }
 
     public function getId(): ?int
     {
         return $this->id;
     }
 
-    public function getTherapist(): ?Therapist
+    public function getTherapist(): Therapist
     {
         return $this->therapist;
     }
 
-    public function setTherapist(?Therapist $therapist): static
+    public function setTherapist(Therapist $therapist): static
     {
         $this->therapist = $therapist;
 
         return $this;
     }
 
-    public function getPatient(): ?Patient
+    public function getPatient(): Patient
     {
         return $this->patient;
     }
 
-    public function setPatient(?Patient $patient): static
+    public function setPatient(Patient $patient): static
     {
         $this->patient = $patient;
 
         return $this;
     }
 
-    public function getRoom(): ?Room
+    public function getRoom(): Room
     {
         return $this->room;
     }
 
-    public function setRoom(?Room $room): self
+    public function setRoom(Room $room): static
     {
         $this->room = $room;
 
         return $this;
     }
 
-    public function getTreatment(): ?Treatment
+    public function getTreatment(): Treatment
     {
         return $this->treatment;
     }
 
-    public function setTreatment(?Treatment $treatment): static
+    public function setTreatment(Treatment $treatment): static
     {
         $this->treatment = $treatment;
 
         return $this;
     }
 
-    public function getTitle(): ?string
+    public function getTitle(): string
     {
         return $this->title;
     }
@@ -118,7 +133,7 @@ class Appointment
         return $this;
     }
 
-    public function getDescription(): ?string
+    public function getDescription(): string
     {
         return $this->description;
     }
@@ -130,7 +145,7 @@ class Appointment
         return $this;
     }
 
-    public function getStart(): ?\DateTime
+    public function getStart(): \DateTime
     {
         return $this->start;
     }
@@ -142,7 +157,7 @@ class Appointment
         return $this;
     }
 
-    public function getEnd(): ?\DateTime
+    public function getEnd(): \DateTime
     {
         return $this->end;
     }
@@ -154,7 +169,7 @@ class Appointment
         return $this;
     }
 
-    public function getStatus(): ?string
+    public function getStatus(): string
     {
         return $this->status;
     }
@@ -166,7 +181,7 @@ class Appointment
         return $this;
     }
 
-    public function getCreatedAt(): ?\DateTimeImmutable
+    public function getCreatedAt(): \DateTimeImmutable
     {
         return $this->createdAt;
     }
@@ -183,14 +198,14 @@ class Appointment
         return $this->updatedAt;
     }
 
-    public function setUpdatedAt(\DateTimeImmutable $updatedAt): static
+    public function setUpdatedAt(?\DateTimeImmutable $updatedAt): static
     {
         $this->updatedAt = $updatedAt;
 
         return $this;
     }
 
-    public function getCreatedBy(): ?string
+    public function getCreatedBy(): string
     {
         return $this->createdBy;
     }

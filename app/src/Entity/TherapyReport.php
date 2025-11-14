@@ -13,24 +13,24 @@ class TherapyReport
     #[ORM\Column]
     private ?int $id = null;
 
-    // 🔧 OneToOne Beziehung richtig herum gesetzt
-    // "inversedBy" bezieht sich auf den Property-Namen in der Treatment-Entity
-    // Beispiel: In Treatment gibt es dann: #[ORM\OneToOne(mappedBy: 'treatmentReport', targetEntity: TherapyReport::class)]
     #[ORM\OneToOne(inversedBy: 'therapyReport', cascade: ['persist', 'remove'])]
     #[ORM\JoinColumn(nullable: false)]
-    private ?Treatment $treatment = null;
+    private Treatment $treatment;
 
     #[ORM\Column(type: 'text')]
-    private ?string $text = null;
+    private string $text;
 
     #[ORM\Column(type: 'datetime_immutable')]
-    private ?\DateTimeImmutable $createdAt = null;
+    private \DateTimeImmutable $createdAt;
 
     #[ORM\Column(length: 255)]
-    private ?string $createdBy = null;
+    private string $createdBy;
 
-    public function __construct()
+    public function __construct(Treatment $treatment, string $text, string $createdBy)
     {
+        $this->treatment = $treatment;
+        $this->text = $text;
+        $this->createdBy = $createdBy;
         $this->createdAt = new \DateTimeImmutable();
     }
 
@@ -39,18 +39,18 @@ class TherapyReport
         return $this->id;
     }
 
-    public function getTreatment(): ?Treatment
+    public function getTreatment(): Treatment
     {
         return $this->treatment;
     }
 
-    public function setTreatment(?Treatment $treatment): static
+    public function setTreatment(Treatment $treatment): static
     {
         $this->treatment = $treatment;
         return $this;
     }
 
-    public function getText(): ?string
+    public function getText(): string
     {
         return $this->text;
     }
@@ -61,7 +61,7 @@ class TherapyReport
         return $this;
     }
 
-    public function getCreatedAt(): ?\DateTimeImmutable
+    public function getCreatedAt(): \DateTimeImmutable
     {
         return $this->createdAt;
     }
@@ -72,7 +72,7 @@ class TherapyReport
         return $this;
     }
 
-    public function getCreatedBy(): ?string
+    public function getCreatedBy(): string
     {
         return $this->createdBy;
     }
