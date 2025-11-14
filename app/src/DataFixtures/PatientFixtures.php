@@ -3,6 +3,7 @@
 namespace App\DataFixtures;
 
 use App\Entity\Patient;
+use App\Entity\HealthInsurance;
 use Doctrine\Bundle\FixturesBundle\Fixture;
 use Doctrine\Persistence\ObjectManager;
 use Doctrine\Common\DataFixtures\DependentFixtureInterface;
@@ -21,8 +22,8 @@ class PatientFixtures extends Fixture implements DependentFixtureInterface
         $birthdays = ["1990-05-24", "1971-07-07", "1994-06-16", "1980-05-30"];
 
         // HealthInsurance aus Fixture referenzieren
-        $tkk = $this->getReference('healthinsurance-tkk');
-        $barmer = $this->getReference('healthinsurance-barmer');
+        $tkk = $this->getReference(HealthInsuranceFixtures::TKK_REFERENCE, HealthInsurance::class);
+        $barmer = $this->getReference(HealthInsuranceFixtures::BARMER_REFERENCE, HealthInsurance::class);
 
         foreach ($surnames as $i => $surname) {
             $patient = new Patient();
