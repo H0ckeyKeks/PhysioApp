@@ -2,6 +2,8 @@
 
 namespace App\DataFixtures;
 
+use App\Entity\Practice;
+use App\Entity\Role;
 use App\Entity\User;
 use Doctrine\Bundle\FixturesBundle\Fixture;
 use Doctrine\Persistence\ObjectManager;
@@ -14,13 +16,13 @@ class UserFixtures extends Fixture implements DependentFixtureInterface
     public function load(ObjectManager $manager): void
     {
         // Get the Practice reference
-        $practice = $this->getReference(PracticeFixtures::PRACTICE_REFERENCE);
+        $practice = $this->getReference(PracticeFixtures::PRACTICE_REFERENCE, Practice::class);
 
         // Admin User
         $admin = new User(
             "Michael Bauer",
             password_hash('administrator', PASSWORD_BCRYPT),
-            $this->getReference(RoleFixtures::ROLE_ADMIN_REFERENCE),
+            $this->getReference(RoleFixtures::ROLE_ADMIN_REFERENCE, Role::class),
             $practice
         );
         $manager->persist($admin);
@@ -33,7 +35,7 @@ class UserFixtures extends Fixture implements DependentFixtureInterface
             $therapistUser = new User(
                 $name,
                 password_hash($passwordsTherapists[$i], PASSWORD_BCRYPT),
-                $this->getReference(RoleFixtures::ROLE_THERAPIST_REFERENCE),
+                $this->getReference(RoleFixtures::ROLE_THERAPIST_REFERENCE, Role::class),
                 $practice
             );
             $manager->persist($therapistUser);
@@ -47,7 +49,7 @@ class UserFixtures extends Fixture implements DependentFixtureInterface
             $assistantUser = new User(
                 $name,
                 password_hash($passwordsAssistants[$i], PASSWORD_BCRYPT),
-                $this->getReference(RoleFixtures::ROLE_ASSISTANT_REFERENCE),
+                $this->getReference(RoleFixtures::ROLE_ASSISTANT_REFERENCE, Role::class),
                 $practice
             );
             $manager->persist($assistantUser);

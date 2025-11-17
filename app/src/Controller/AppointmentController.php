@@ -1,0 +1,174 @@
+<?php
+
+
+namespace App\Controller;
+
+use App\Entity\Appointment;
+use App\Form\AppointmentType;
+use App\Repository\AppointmentRepository;
+use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Routing\Annotation\Route;
+
+#[Route('/appointment')]
+class AppointmentController extends AbstractController
+{
+    #[Route('/', name: 'app_appointment_index', methods: ['GET'])]
+    public function index(AppointmentRepository $appointmentRepository): Response
+    {
+        // Current therapist
+        $currentUser = $this->getUser();
+
+        // Only appointments of current therapist
+        $appointments = $appointmentRepository->findBy([
+            'therapist' => $currentUser
+        ], ['start' => 'ASC']);
+
+        return $this->render('appointment/index.html.twig', [
+            'appointments' => $appointments,
+        ]);
+    }
+
+    #[Route('/new', name: 'app_appointment_new', methods: ['GET', 'POST'])]
+    public function new(Request $request, EntityManagerInterface $entityManager): Response
+    {
+        $form = $this->createForm(AppointmentType::class);
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            // Retreive data from form
+            $therapist = $form->get('therapist')->getData();
+            $patient = $form->get('patient')->getData();
+            $room = $form->get('room')->getData();
+            $title = $form->get('title')->getData();
+            $description = $form->get('description')->getData();
+            $start = $form->get('start')->getData();
+            $end = $form->get('end')->getData();
+            $status = $form->get('status')->getData() ?? 'geplant';
+
+
+            // Validation
+            if (!$title || trim($title) === '') {
+                $this->addFlash('error', 'Bitte geben Sie einen Titel ein!');
+                return $this->render('appointment/new.html.twig', [
+                    'form' => $form,
+                ]);
+            }
+
+            // Create appointment
+            $appointment = new Appointment(
+                $therapist,
+                $patient,
+                $room,
+                $title,
+                $description ?? '', // Fallback
+                $start,
+                $end,
+                $status,
+                new \DateTimeImmutable(),
+                $this->getUser()->getUserIdentifier()
+            );
+
+            $entityManager->persist($appointment);
+            $entityManager->flush();
+
+            $this->addFlash('success', 'Termin wurde erfolgreich erstellt!');
+            return $this->redirectToRoute('app_calendar');
+        }
+
+        // Set datetime from query parameter (if clicked on calendar)
+        $datetime = $request->query->get('datetime');
+        if ($datetime) {
+            $form->get('start')->setData(new \DateTime($datetime));
+        }
+
+        return $this->render('appointment/new.html.twig', [
+            'form' => $form,
+        ]);
+    }
+
+    // Show appointments
+    #[Route('/{id}', name: 'app_appointment_show', methods: ['GET'])]
+    public function show(Appointment $appointment): Response
+    {
+        // Security check: only show own appointments (except for admin and assistant)
+        if ($appointment->getTherapist() !== $this->getUser()
+            && !$this->isGranted('ROLE_ADMIN') && !$this->isGranted('ROLE_ASSISTANT')) {
+            throw $this->createAccessDeniedException();
+        }
+
+        return $this->render('appointment/show.html.twig', [
+            'appointment' => $appointment,
+        ]);
+    }
+
+    // Updating appointments
+    #[Route('/{id}/edit', name: 'app_appointment_edit', methods: ['GET', 'POST'])]
+    public function edit(Request $request, Appointment $appointment, EntityManagerInterface $entityManager): Response
+    {
+        // Exception for security reasons
+        if ($appointment->getTherapist() !== $this->getUser()
+            && !$this->isGranted('ROLE_ADMIN')) {
+            throw $this->createAccessDeniedException();
+        }
+
+        $form = $this->createForm(AppointmentType::class, null, [
+            'appointment' => $appointment
+        ]);
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            // Retreive data from form
+            $therapist = $form->get('therapist')->getData();
+            $patient = $form->get('patient')->getData();
+            $room = $form->get('room')->getData();
+            $title = $form->get('title')->getData();
+            $description = $form->get('description')->getData();
+            $start = $form->get('start')->getData();
+            $end = $form->get('end')->getData();
+            $status = $form->get('status')->getData();
+
+            // Update appointment
+            $appointment->setTherapist($therapist);
+            $appointment->setPatient($patient);
+            $appointment->setRoom($room);
+            $appointment->setTitle($title);
+            $appointment->setDescription($description);
+            $appointment->setStart($start);
+            $appointment->setEnd($end);
+            $appointment->setStatus($status);
+            $appointment->setUpdatedAt(new \DateTimeImmutable());
+
+            $entityManager->flush();
+
+            $this->addFlash('success', 'Termin wurde erfolgreich aktualisiert!');
+            return $this->redirectToRoute('app_calendar');
+        }
+
+        return $this->render('appointment/edit.html.twig', [
+            'appointment' => $appointment,
+            'form' => $form,
+        ]);
+    }
+
+    // Deleting appointments
+    #[Route('/{id}', name: 'app_appointment_delete', methods: ['POST'])]
+    public function delete(Request $request, Appointment $appointment, EntityManagerInterface $entityManager): Response
+    {
+        if ($appointment->getTherapist() !== $this->getUser()
+            && !$this->isGranted('ROLE_ADMIN')) {
+            throw $this->createAccessDeniedException();
+        }
+
+        if ($this->isCsrfTokenValid('delete' . $appointment->getId(), $request->request->get('_token'))) {
+            $entityManager->remove($appointment);
+            $entityManager->flush();
+
+            $this->addFlash('success', 'Termin wurde erfolgreich gelöscht!');
+        }
+
+        return $this->redirectToRoute('app_calendar');
+    }
+}

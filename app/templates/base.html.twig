@@ -9,7 +9,6 @@
                             </svg>">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
-    <link rel="stylesheet" href="{{ asset('css/app.css') }}">
 
 
     {% block stylesheets %}
@@ -29,10 +28,10 @@
         </button>
         <div class="collapse navbar-collapse" id="navbarNavAltMarkup">
             <div class="navbar-nav">
-                <a class="nav-link active" aria-current="page" href="#">Dashboard</a>
+                <a class="nav-link active" aria-current="page" href="/overview">Dashboard</a>
                 <a class="nav-link" href="#">Therapien</a>
                 <a class="nav-link" href="#">Patienten</a>
-                <a class="nav-link" href="#">Kalender</a>
+                <a class="nav-link" href="{{ path('app_calendar') }}">Kalender</a>
                 <a class="nav-link" href="#">Abrechnung</a>
             </div>
 

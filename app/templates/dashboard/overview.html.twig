@@ -18,7 +18,7 @@
         <main class="col-md-10 p-4">
             <div class="d-flex justify-content-between align-items-center mb-3">
                 <h2>Übersicht</h2>
-                <a href="#" class="btn btn-primary">Termin vergeben</a>
+                <a href="{{ path('app_appointment_new') }}" class="btn btn-primary">Termin vergeben</a>
             </div>
 
             <h4>Termine</h4>
@@ -50,18 +50,38 @@
             </div>
 
             <h4 class="mt-4">Heute</h4>
+
+            {% if treatment %}
+                <div class="card mb-3">
+                    <div class="card-body">
+                        <p><strong>Nächster Termin:</strong></p>
+                        <p>
+                            <strong>{{ treatment.time }} Uhr</strong> - {{ treatment.name }}<br>
+                            <small class="text-muted">
+                                Patient: {{ treatment.patient }}<br>
+                                Therapeut: {{ treatment.therapist }}<br>
+                                Raum: {{ treatment.room }}
+                            </small>
+                            <span class="float-end text-muted">Unterschrift</span>
+                        </p>
+                    </div>
+                </div>
+            {% else %}
+                <div class="card mb-3">
+                    <div class="card-body">
+                        <p class="text-muted">Keine weiteren Termine für heute.</p>
+                    </div>
+                </div>
+            {% endif %}
+
+            {# Therapiebericht - später implementieren #}
+            {#
             <div class="card mb-3">
                 <div class="card-body">
-                    <p><strong>Behandlung:</strong><br> {{ treatment.name }}
-                        <span class="float-end text-muted">Unterschrift</span>
-                    </p>
+                    <p><strong>Therapiebericht:</strong><br>Hier können Therapieberichte angezeigt werden</p>
                 </div>
             </div>
-            <div class="card mb-3">
-                <div class="card-body">
-                    <p><strong>Therapiebericht:</strong><br>{{ treatment.therapist }}</p>
-                </div>
-            </div>
+            #}
         </main>
     </div>
 {% endblock %}

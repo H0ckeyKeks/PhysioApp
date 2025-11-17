@@ -25,10 +25,6 @@ class Appointment
     #[ORM\JoinColumn(nullable: false)]
     private Room $room;
 
-    #[ORM\ManyToOne(inversedBy: 'appointments')]
-    #[ORM\JoinColumn(nullable: false)]
-    private Treatment $treatment;
-
     #[ORM\Column(length: 255)]
     private string $title;
 
@@ -54,11 +50,10 @@ class Appointment
     private string $createdBy;
 
 
-    public function __construct(Therapist $therapist, Patient $patient, Room $room, Treatment $treatment, string $title, string $description, \DateTime $start, \DateTime $end, string $status, \DateTimeImmutable $createdAt, string $createdBy){
+    public function __construct(Therapist $therapist, Patient $patient, Room $room, string $title, string $description, \DateTime $start, \DateTime $end, string $status, \DateTimeImmutable $createdAt, string $createdBy){
         $this->therapist = $therapist;
         $this->patient = $patient;
         $this->room = $room;
-        $this->treatment = $treatment;
         $this->title = $title;
         $this->description = $description;
         $this->start = $start;
@@ -105,18 +100,6 @@ class Appointment
     public function setRoom(Room $room): static
     {
         $this->room = $room;
-
-        return $this;
-    }
-
-    public function getTreatment(): Treatment
-    {
-        return $this->treatment;
-    }
-
-    public function setTreatment(Treatment $treatment): static
-    {
-        $this->treatment = $treatment;
 
         return $this;
     }

@@ -1,0 +1,7 @@
+<form method="post" action="{{ path('app_appointment_delete', {'id': appointment.id}) }}"
+      onsubmit="return confirm('Möchten Sie diesen Termin wirklich löschen?');" style="display: inline;">
+    <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ appointment.id) }}">
+    <button class="btn btn-danger">
+        <i class="bi bi-trash"></i> Löschen
+    </button>
+</form>

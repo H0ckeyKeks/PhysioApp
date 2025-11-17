@@ -18,10 +18,10 @@ class PrescriptionFixtures extends Fixture implements DependentFixtureInterface
     public function load(ObjectManager $manager): void
     {
         // Reference to patients from PatientFixtures
-        $patient1 = $this->getReference('patient-0');
-        $patient2 = $this->getReference('patient-1');
-        $patient3 = $this->getReference('patient-2');
-        $patient4 = $this->getReference('patient-3');
+        $patient1 = $this->getReference('patient-0', Patient::class);
+        $patient2 = $this->getReference('patient-1', Patient::class);
+        $patient3 = $this->getReference('patient-2', Patient::class);
+        $patient4 = $this->getReference('patient-3', Patient::class);
 
         $physicalTherapy = new Prescription(
             $patient1,

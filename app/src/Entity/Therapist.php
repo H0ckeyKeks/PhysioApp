@@ -19,6 +19,14 @@ class Therapist
     #[ORM\JoinColumn(nullable: false)]
     private Practice $practice;
 
+    #[ORM\ManyToOne(targetEntity: Role::class)]
+    #[ORM\JoinColumn(nullable: false)]
+    private Role $role;
+
+    #[ORM\ManyToOne(targetEntity: User::class, inversedBy: 'therapists')]
+    #[ORM\JoinColumn(nullable: false)]
+    private User $user;
+
     #[ORM\Column(length: 255)]
     private string $subject;
 
@@ -37,9 +45,12 @@ class Therapist
     #[ORM\OneToMany(targetEntity: Appointment::class, mappedBy: 'therapist', cascade: ['persist', 'remove'])]
     private Collection $appointments;
 
-    public function __construct(Practice $practice, string $subject, string $qualifications)
+
+    public function __construct(Practice $practice, Role $role, User $user, string $subject, string $qualifications,)
     {
         $this->practice = $practice;
+        $this->role = $role;
+        $this->user = $user;
         $this->subject = $subject;
         $this->qualifications = $qualifications;
         $this->patients = new ArrayCollection();
@@ -60,6 +71,22 @@ class Therapist
     {
         $this->practice = $practice;
         return $this;
+    }
+
+    public function getRole(): Role
+    {
+        return $this->role;
+    }
+
+    public function setRole(Role $role): static
+    {
+        $this->role = $role;
+        return $this;
+    }
+
+    public function getUser(): User
+    {
+        return $this->user;
     }
 
     public function getSubject(): string

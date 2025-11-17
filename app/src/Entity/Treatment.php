@@ -37,6 +37,12 @@ class Treatment
     #[ORM\OneToOne(mappedBy: 'treatment', cascade: ['persist', 'remove'])]
     private Signature $signature;
 
+    #[ORM\Column(length: 255, nullable: true)]
+    private ?string $type = null;
+
+    #[ORM\Column(length: 255, nullable: true)]
+    private ?string $place = null;
+
     /**
      * @var Collection<int, Note>
      */
@@ -142,6 +148,28 @@ class Treatment
         return $this;
     }
 
+    public function getType(): ?string
+    {
+        return $this->type;
+    }
+
+    public function setType(?string $type): static
+    {
+        $this->type = $type;
+        return $this;
+    }
+
+    public function getPlace(): ?string
+    {
+        return $this->place;
+    }
+
+    public function setPlace(?string $place): static
+    {
+        $this->place = $place;
+        return $this;
+    }
+
     /**
      * @return Collection<int, Note>
      */
@@ -218,5 +246,20 @@ class Treatment
 
         $this->therapyReport = $therapyReport;
         return $this;
+    }
+
+    public function __toString(): string
+    {
+        $label = $this->type ?? 'Behandlung';
+
+        if ($this->patient) {
+            $label .= ' - ' . $this->patient->getName();
+        }
+
+        if ($this->date) {
+            $label .= ' (' . $this->date->format('d.m.Y') . ')';
+        }
+
+        return $label;
     }
 }

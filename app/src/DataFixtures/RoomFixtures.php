@@ -2,6 +2,7 @@
 
 namespace App\DataFixtures;
 
+use App\Entity\Practice;
 use App\Entity\Room;
 use App\DataFixtures\PracticeFixtures;
 use Doctrine\Bundle\FixturesBundle\Fixture;
@@ -18,7 +19,7 @@ class RoomFixtures extends Fixture implements DependentFixtureInterface
     public function load(ObjectManager $manager): void
     {
         // Get practice reference
-        $practice = $this->getReference(PracticeFixtures::PRACTICE_REFERENCE);
+        $practice = $this->getReference(PracticeFixtures::PRACTICE_REFERENCE, Practice::class);
 
         // Create rooms, set references
         $room1 = new Room($practice, "Raum 1", "Liege, Gymnastikbälle", 2, false);

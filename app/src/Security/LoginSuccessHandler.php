@@ -23,8 +23,6 @@ class LoginSuccessHandler implements AuthenticationSuccessHandlerInterface
     {
         $roles = $token->getRoleNames();
 
-        dd($roles);
-
         if (in_array('ROLE_ADMIN', $roles, true)) {
             return new RedirectResponse($this->router->generate('overview'));
         }
