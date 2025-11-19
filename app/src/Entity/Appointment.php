@@ -50,7 +50,8 @@ class Appointment
     private string $createdBy;
 
 
-    public function __construct(Therapist $therapist, Patient $patient, Room $room, string $title, string $description, \DateTime $start, \DateTime $end, string $status, \DateTimeImmutable $createdAt, string $createdBy){
+    public function __construct(Therapist $therapist, Patient $patient, Room $room, string $title, string $description,
+                                \DateTime $start, \DateTime $end, string $status, \DateTimeImmutable $createdAt, string $createdBy){
         $this->therapist = $therapist;
         $this->patient = $patient;
         $this->room = $room;
@@ -121,10 +122,9 @@ class Appointment
         return $this->description;
     }
 
-    public function setDescription(string $description): static
+    public function setDescription(?string $description): static
     {
-        $this->description = $description;
-
+        $this->description = $description ?? '';
         return $this;
     }
 

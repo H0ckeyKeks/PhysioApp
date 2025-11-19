@@ -30,8 +30,9 @@ class OverviewController extends AbstractController
         // Admin and assistant can access all appointments
         // Therapists can only access their own appointments
         if (!in_array('ROLE_ADMIN', $userRoles) && !in_array('ROLE_ASSISTANT', $userRoles)){
-            $query->andWhere('a.therapist = :therapist')
-                ->setParameter('therapist', $user);
+            $query->join('a.therapist', 't')
+                ->andWhere('t.user = :user')
+                ->setParameter('user', $user);
         }
 
         $todaysAppointments = $query
@@ -63,8 +64,9 @@ class OverviewController extends AbstractController
 
         // Admin and assistant can access all appointments
         if (!in_array('ROLE_ADMIN', $userRoles) && !in_array('ROLE_ASSISTANT', $userRoles)) {
-            $nextQuery->andWhere('a.therapist = :therapist')
-                ->setParameter('therapist', $user);
+            $nextQuery->join('a.therapist', 't')
+                ->andWhere('t.user = :user')
+                ->setParameter('user', $user);
         }
 
         $nextAppointment = $nextQuery

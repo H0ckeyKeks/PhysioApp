@@ -12,10 +12,12 @@
 
 
     {% block stylesheets %}
+        <link rel="stylesheet" href="{{ asset('css/calendar-fix.css') }}">
     {% endblock %}
 
     {% block javascripts %}
         {% block importmap %}{{ importmap('app') }}{% endblock %}
+        <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.11/index.global.min.js"></script>
     {% endblock %}
 </head>
 
@@ -52,6 +54,23 @@
         </div>
     </div>
 </nav>
+
+{# Flash messages in case a room is already booked #}
+<div class="container-fluid">
+    {% for message in app.flashes('error') %}
+        <div class="alert alert-danger alert-dismissible fade show mt-3" role="alert">
+            <strong>Fehler:</strong> {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    {% endfor %}
+
+    {% for message in app.flashes('success') %}
+        <div class="alert alert-success alert-dismissible fade show mt-3" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    {% endfor %}
+</div>
 
 <main class="container-fluid">
     {% block body %}{% endblock %}

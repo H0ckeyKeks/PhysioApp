@@ -32,7 +32,7 @@ class AppointmentController extends AbstractController
     }
 
     #[Route('/new', name: 'app_appointment_new', methods: ['GET', 'POST'])]
-    public function new(Request $request, EntityManagerInterface $entityManager): Response
+    public function new(Request $request, EntityManagerInterface $entityManager, AppointmentRepository $appointmentRepository): Response
     {
         $form = $this->createForm(AppointmentType::class);
         $form->handleRequest($request);
@@ -56,6 +56,36 @@ class AppointmentController extends AbstractController
                     'form' => $form,
                 ]);
             }
+
+            // Make sure a room cannot be selected when already in use
+            $conflictingAppointment = $appointmentRepository
+                ->createQueryBuilder('ap')
+                ->where('ap.room = :roomId')
+                ->andWhere('ap.start < :end')
+                ->andWhere('ap.end > :start')
+                ->setParameter('roomId', $room->getId())
+                ->setParameter('start', $start)
+                ->setParameter('end', $end)
+                ->setMaxResults(1)
+                ->getQuery()
+                ->getOneOrNullResult();
+
+            if ($conflictingAppointment) {
+                $this->addFlash('error', sprintf(
+                    'Der Behandlungsraum "%s" ist zwischen %s und %s bereits belegt (Termin: %s)!',
+                    $room->getLabel(),
+                    $start->format('d.m.Y H:i'),
+                    $end->format('d.m.Y H:i'),
+                    $conflictingAppointment->getTitle()
+                ));
+
+                return $this->render('appointment/new.html.twig', [
+                    'form' => $form,
+                ]);
+            }
+
+            // TODO: Make sure a therapist cannot be selected when already in appointment
+
 
             // Create appointment
             $appointment = new Appointment(
@@ -94,8 +124,9 @@ class AppointmentController extends AbstractController
     public function show(Appointment $appointment): Response
     {
         // Security check: only show own appointments (except for admin and assistant)
-        if ($appointment->getTherapist() !== $this->getUser()
-            && !$this->isGranted('ROLE_ADMIN') && !$this->isGranted('ROLE_ASSISTANT')) {
+        if ($appointment->getTherapist()->getUser() !== $this->getUser()
+            && !$this->isGranted('ROLE_ADMIN')
+            && !$this->isGranted('ROLE_ASSISTANT')) {
             throw $this->createAccessDeniedException();
         }
 
@@ -104,13 +135,14 @@ class AppointmentController extends AbstractController
         ]);
     }
 
-    // Updating appointments
+    // Update appointments
     #[Route('/{id}/edit', name: 'app_appointment_edit', methods: ['GET', 'POST'])]
-    public function edit(Request $request, Appointment $appointment, EntityManagerInterface $entityManager): Response
+    public function edit(Request $request, Appointment $appointment, EntityManagerInterface $entityManager, AppointmentRepository $appointmentRepository): Response
     {
         // Exception for security reasons
-        if ($appointment->getTherapist() !== $this->getUser()
-            && !$this->isGranted('ROLE_ADMIN')) {
+        if ($appointment->getTherapist()->getUser() !== $this->getUser()
+            && !$this->isGranted('ROLE_ADMIN')
+            && !$this->isGranted('ROLE_ASSISTANT')) {
             throw $this->createAccessDeniedException();
         }
 
@@ -125,10 +157,42 @@ class AppointmentController extends AbstractController
             $patient = $form->get('patient')->getData();
             $room = $form->get('room')->getData();
             $title = $form->get('title')->getData();
-            $description = $form->get('description')->getData();
+            $description = $form->get('description')->getData() ?? '';
             $start = $form->get('start')->getData();
             $end = $form->get('end')->getData();
             $status = $form->get('status')->getData();
+
+            // Make sure there are no double bookings for rooms
+            if ($room && $start && $end) {
+                $conflictingAppointment = $appointmentRepository
+                    ->createQueryBuilder('ap')
+                    ->where('ap.room = :roomId')
+                    ->andWhere('ap.id != :currentId')
+                    ->andWhere('ap.start < :end')
+                    ->andWhere('ap.end > :start')
+                    ->setParameter('roomId', $room->getId())
+                    ->setParameter('currentId', $appointment->getId())
+                    ->setParameter('start', $start)
+                    ->setParameter('end', $end)
+                    ->setMaxResults(1)
+                    ->getQuery()
+                    ->getOneOrNullResult();
+
+                if ($conflictingAppointment) {
+                    $this->addFlash('error', sprintf(
+                        'Der Behandlungsraum "%s" ist zwischen %s und %s bereits belegt (Termin: %s)!',
+                        $room->getLabel(),
+                        $start->format('d.m.Y H:i'),
+                        $end->format('d.m.Y H:i'),
+                        $conflictingAppointment->getTitle()
+                    ));
+
+                    return $this->render('appointment/edit.html.twig', [
+                        'appointment' => $appointment,
+                        'form' => $form,
+                    ]);
+                }
+            }
 
             // Update appointment
             $appointment->setTherapist($therapist);
@@ -153,12 +217,13 @@ class AppointmentController extends AbstractController
         ]);
     }
 
-    // Deleting appointments
+    // Delete appointments
     #[Route('/{id}', name: 'app_appointment_delete', methods: ['POST'])]
     public function delete(Request $request, Appointment $appointment, EntityManagerInterface $entityManager): Response
     {
-        if ($appointment->getTherapist() !== $this->getUser()
-            && !$this->isGranted('ROLE_ADMIN')) {
+        if ($appointment->getTherapist()->getUser() !== $this->getUser()
+            && !$this->isGranted('ROLE_ADMIN')
+            && !$this->isGranted('ROLE_ASSISTANT')) {
             throw $this->createAccessDeniedException();
         }
 

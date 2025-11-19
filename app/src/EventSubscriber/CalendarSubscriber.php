@@ -39,9 +39,10 @@ class CalendarSubscriber implements EventSubscriberInterface
             ->setParameter('end', $end->format('Y-m-d H:i:s'));
 
         // If role = admin / assistant => no restrictions
-        if (!in_array('ROLE_ADMIN', $userRoles) && !in_array('ROLE_ASSISTANT', $userRoles)){
-            $query->andWhere('a.therapist = :therapist')
-                ->setParameter('therapist', $currentUser);
+        if (!in_array('ROLE_ADMIN', $userRoles) && !in_array('ROLE_ASSISTANT', $userRoles)) {
+            $query->join('a.therapist', 't')
+                ->andWhere('t.user = :user')
+                ->setParameter('user', $currentUser);
         }
 
         $appointments = $query

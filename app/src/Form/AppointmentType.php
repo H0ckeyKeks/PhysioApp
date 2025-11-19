@@ -31,7 +31,7 @@ class AppointmentType extends AbstractType
                 'class' => Therapist::class,
                 'choice_label' => 'user.name',
                 'label' => 'Therapeut',
-                'data' => $appointment ? $appointment->getTherapist() : null,
+                // 'data' => $appointment ? $appointment->getTherapist() : null,
                 'attr' => ['class' => 'form-control']
             ])
             ->add('patient', EntityType::class, [
@@ -40,7 +40,7 @@ class AppointmentType extends AbstractType
                     return $patient->getSurname() . ', ' . $patient->getName();
                 },
                 'label' => 'Patient',
-                'data' => $appointment ? $appointment->getPatient() : null,
+                // 'data' => $appointment ? $appointment->getPatient() : null,
                 'attr' => ['class' => 'form-control']
             ])
             ->add('room', EntityType::class, [
@@ -49,7 +49,7 @@ class AppointmentType extends AbstractType
                     return $room->getLabel();
                 },
                 'label' => 'Raum',
-                'data' => $appointment ? $appointment->getRoom() : null,
+                // 'data' => $appointment ? $appointment->getRoom() : null,
                 'attr' => ['class' => 'form-control']
             ])
             ->add('start', DateTimeType::class, [
@@ -76,9 +76,10 @@ class AppointmentType extends AbstractType
                 'choices' => [
                     'Geplant' => 'geplant',
                     'Bestätigt' => 'bestätigt',
-                    'Abgeschlossen' => 'abgeschlossen',
                     'Abgesagt' => 'abgesagt',
+                    'Durchgeführt' => 'durchgeführt',
                     'Verschoben' => 'verschoben',
+                    'Abgerechnet' => 'abgerechnet',
                 ],
                 'attr' => ['class' => 'form-control']
             ])

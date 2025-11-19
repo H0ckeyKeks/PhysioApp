@@ -1,0 +1,18 @@
+body {
+    background-color: skyblue;
+
+    #calendar-holder {
+        background: white;
+        padding: 50px;
+        border-radius: 8px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+
+    .fc-event{
+        cursor: pointer;
+    }
+
+    .fc-event:hover{
+        opacity: 0.8;
+    }
+}

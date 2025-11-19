@@ -2,6 +2,11 @@
 
 {% block title %} Terminkalender{% endblock %}
 
+{% block stylesheets %}
+    {{ parent() }}
+    <link rel="stylesheet" href="{{ asset('css/calendar-fix.css') }}">
+{% endblock %}
+
 {% block body %}
 
 <div class="container-fluid mt-4">
@@ -32,115 +37,4 @@
 </div>
 {% endblock %}
 
-{% block javascripts %}
-    {{ parent() }}
 
-    <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.11/index.global.min.js"></script>
-
-    <script>
-        function initCalendar() {
-            if (typeof FullCalendar === 'undefined') {
-                console.log('FullCalendar noch nicht geladen, warte...');
-                setTimeout(initCalendar, 100);
-                return;
-            }
-
-            const calendarEl = document.getElementById('calendar-holder');  // ← kleingeschrieben!
-
-            if (!calendarEl) {
-                console.error('calendar-holder nicht gefunden!');
-                return;
-            }
-
-            const calendar = new FullCalendar.Calendar(calendarEl, {  // ← kleingeschrieben!
-                initialView: 'timeGridWeek',
-                locale: 'de',
-                firstDay: 1,
-                slotMinTime: '08:00:00',
-                slotMaxTime: '18:00:00',
-                height: 'auto',
-
-                headerToolbar: {
-                    start: 'prev,next today',
-                    center: 'title',
-                    end: 'dayGridMonth,timeGridWeek,timeGridDay,listWeek'
-                },
-
-                buttonText: {
-                    today: 'Heute',
-                    month: 'Monat',
-                    week: 'Woche',
-                    day: 'Tag',
-                    list: 'Liste'
-                },
-
-                eventSources: [
-                    {
-                        url: '/fc-load-events',
-                        method: 'POST',
-                        extraParams: {
-                            filters: JSON.stringify({})
-                        },
-                        failure: function() {
-                            alert('Fehler beim Laden der Termine!');
-                        }
-                    }
-                ],
-
-                timeZone: 'Europe/Berlin',
-
-                eventClick: function(info){
-                    info.jsEvent.preventDefault();
-                    if (info.event.url){
-                        window.location.href = info.event.url;
-                    }
-                },
-
-                dateClick: function(info){
-                    const dateTime = info.dateStr;
-                    window.location.href = '/appointment/new?datetime=' + encodeURIComponent(dateTime);
-                },
-
-                weekends: false,
-
-                businessHours: {
-                    daysOfWeek: [1, 2, 3, 4, 5],
-                    startTime: '08:00',
-                    endTime: '18:00',
-                },
-
-                slotDuration: '00:15:00',
-            });
-
-            calendar.render();
-            console.log('Kalender erfolgreich gerendert!');
-        }  // ← Nur }, kein );
-
-        // Starte die Initialisierung
-        if (document.readyState === 'loading') {
-            document.addEventListener('DOMContentLoaded', initCalendar);
-        } else {
-            initCalendar();
-        }
-    </script>
-{% endblock %}
-
-{% block stylesheets %}
-    {{  parent() }}
-    <style>
-        #calendar-holder {
-            background: white;
-            padding: 50px;
-            border-radius: 8px;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-        }
-
-        .fc-event{
-            cursor: pointer;
-        }
-
-        .fc-event:hover{
-            opacity: 0.8;
-        }
-    </style>
-{% endblock %}

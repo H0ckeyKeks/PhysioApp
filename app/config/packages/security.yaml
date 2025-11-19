@@ -41,6 +41,9 @@ security:
     access_control:
          - { path: ^/admin, roles: ROLE_ADMIN }
          - { path: ^/therapeut, roles: ROLE_THERAPEUT }
+         - { path: ^/calendar, roles: ROLE_USER }
+         - { path: ^/appointment, roles: ROLE_USER }
+         - { path: ^/overview, roles: ROLE_USER }
      #    - {path: ^/assistant, roles: ROLE_ASSISTANT }
 
 when@test:
