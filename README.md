@@ -17,6 +17,22 @@ PhysioApp is a web application for managing physiotherapy appointments, patient 
 * Color-coded appointment status
 * German localization
 * Responsive design
+* Performance optimized with caching (5 min TTL, tag-based invalidation)
+
+### Development Status
+⚠️ **Note:** The current calendar implementation is a **prototype** using FullCalendar.js.
+Depending on project timeline, this may be replaced with a modern frontend framework for better integration and maintainability.
+
+**Current Implementation:**
+- Backend: Symfony 7.3.6 + Doctrine ORM
+- Frontend: FullCalendar.js (tattali/calendar-bundle)
+- Cache: Symfony TagAwareCache (Filesystem Adapter)
+
+**Potential Future Improvements:**
+- Replace FullCalendar.js with modern frontend framework (compatible with Vue.js)
+
+**Decision pending:**
+Framework and architecture choice will depend on project scope, timeline and specific feature requirements.
 
 ## Tech Stack
 
@@ -25,6 +41,7 @@ PhysioApp is a web application for managing physiotherapy appointments, patient 
 * **Frontend:** Bootstrap 5, FullCalendar.js
 * **Assets:** Symfony AssetMapper
 * **Authentication:** Symfony Security
+* **Cache:** Symfony Cache (TagAwareCache with Filesystem Adapter)
 
 ## Installation
 
@@ -90,6 +107,7 @@ This project uses the following key Symfony bundles (automatically installed via
 * **symfony/security-bundle** - Authentication & Authorization
 * **symfony/asset-mapper** - Asset management
 * **symfony/stimulus-bundle** - Stimulus framework
+* **symfony/cache** - Performance optimization with tagged cache
 
 For a complete list, see `composer.json`
 
@@ -177,3 +195,14 @@ php bin/console cache:clear
 * **ROLE_ASSISTANT** - Appointment and patient management
 * **ROLE_THERAPIST** - View and manage own appointments
 
+## Performance & Caching
+
+### Cache Implementation
+
+The application uses Symfony's cache system to optimize calendar event loading:
+
+**Configuration:** `config/packages/cache.yaml`
+- **Adapter:** Filesystem (Development)
+- **Strategy:** Tagged cache with automatic invalidation
+- **TTL:** 5 minutes (backup mechanism)
+- **Storage:** `var/cache/dev/pools/app`
