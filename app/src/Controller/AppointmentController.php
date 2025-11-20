@@ -11,10 +11,16 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Contracts\Cache\TagAwareCacheInterface;
+
 
 #[Route('/appointment')]
 class AppointmentController extends AbstractController
 {
+    public function __construct(
+        private TagAwareCacheInterface $cache
+    ) { }
+
     #[Route('/', name: 'app_appointment_index', methods: ['GET'])]
     public function index(AppointmentRepository $appointmentRepository): Response
     {
@@ -31,6 +37,7 @@ class AppointmentController extends AbstractController
         ]);
     }
 
+// ========== Create new appointments ==========
     #[Route('/new', name: 'app_appointment_new', methods: ['GET', 'POST'])]
     public function new(Request $request, EntityManagerInterface $entityManager, AppointmentRepository $appointmentRepository): Response
     {
@@ -126,6 +133,9 @@ class AppointmentController extends AbstractController
             $entityManager->persist($appointment);
             $entityManager->flush();
 
+            // Cache invalidation
+            $this->invalidateCalendarCache($therapist);
+
             $this->addFlash('success', 'Termin wurde erfolgreich erstellt!');
             return $this->redirectToRoute('app_calendar');
         }
@@ -141,7 +151,7 @@ class AppointmentController extends AbstractController
         ]);
     }
 
-    // Show appointments
+// ========== Show appointments ==========
     #[Route('/{id}', name: 'app_appointment_show', methods: ['GET'])]
     public function show(Appointment $appointment): Response
     {
@@ -157,7 +167,7 @@ class AppointmentController extends AbstractController
         ]);
     }
 
-    // Update appointments
+// ========== Edit appointments ==========
     #[Route('/{id}/edit', name: 'app_appointment_edit', methods: ['GET', 'POST'])]
     public function edit(Request $request, Appointment $appointment, EntityManagerInterface $entityManager, AppointmentRepository $appointmentRepository): Response
     {
@@ -229,6 +239,9 @@ class AppointmentController extends AbstractController
 
             $entityManager->flush();
 
+            // Cache invalidaton
+            $this->invalidateCalendarCache($appointment->getTherapist());
+
             $this->addFlash('success', 'Termin wurde erfolgreich aktualisiert!');
             return $this->redirectToRoute('app_calendar');
         }
@@ -239,7 +252,7 @@ class AppointmentController extends AbstractController
         ]);
     }
 
-    // Delete appointments
+// ========== Delete appointments ==========
     #[Route('/{id}', name: 'app_appointment_delete', methods: ['POST'])]
     public function delete(Request $request, Appointment $appointment, EntityManagerInterface $entityManager): Response
     {
@@ -250,12 +263,24 @@ class AppointmentController extends AbstractController
         }
 
         if ($this->isCsrfTokenValid('delete' . $appointment->getId(), $request->request->get('_token'))) {
+            $therapist = $appointment->getTherapist();
             $entityManager->remove($appointment);
             $entityManager->flush();
+
+            // Cache invalidation
+            $this->invalidateCalendarCache($therapist);
 
             $this->addFlash('success', 'Termin wurde erfolgreich gelöscht!');
         }
 
         return $this->redirectToRoute('app_calendar');
+    }
+
+    // Help method for cache invalidation
+    private function invalidateCalendarCache($therapist){
+        $this->cache->invalidateTags([
+            'calendar_therapist_' . $therapist->getId(),
+            'calendar_admin',
+        ]);
     }
 }
