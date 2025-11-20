@@ -75,6 +75,7 @@ class OverviewController extends AbstractController
             ->getQuery()
             ->getOneOrNullResult();
 
+
         $todaysTreatment = null;
         if ($nextAppointment) {
             $todaysTreatment = [

@@ -63,7 +63,7 @@ function initCalendar() {
             }
         ],
 
-        timeZone: 'Europe/Berlin',
+        timeZone: 'UTC',
 
         eventClick: function(info){
             info.jsEvent.preventDefault();
@@ -77,16 +77,20 @@ function initCalendar() {
             window.location.href = '/appointment/new?datetime=' + encodeURIComponent(dateTime);
         },
 
+        // Hover over appointment to see start and end time
         eventDidMount: function(info){
-            let startTime = info.event.start.toLocaleTimeString('de-DE', {
-                hour: '2-digit',
-                minute: '2-digit'
-            });
+            // Use UTC methods to get original time
+            let start = info.event.start;
+            // padStart fills string with zeros until it is 2 characters long (8 -> 08)
+            let startTime = String(start.getUTCHours()).padStart(2, '0') + ':' +
+                String(start.getUTCMinutes()).padStart(2, '0');
 
-            let endTime = info.event.end ? info.event.end.toLocaleTimeString('de-DE', {
-                hour: '2-digit',
-                minute: '2-digit'
-            }) : '';
+            let endTime = '';
+            if (info.event.end) {
+                let end = info.event.end;
+                endTime = String(end.getUTCHours()).padStart(2, '0') + ':' +
+                    String(end.getUTCMinutes()).padStart(2, '0');
+            }
 
             info.el.setAttribute('title', startTime + ' - ' + endTime);
         },
@@ -99,7 +103,7 @@ function initCalendar() {
             endTime: '18:00',
         },
 
-        slotDuration: '00:10:00',
+        slotDuration: '00:15:00',
     });
 
 
@@ -115,23 +119,6 @@ function initCalendar() {
             col.style.minWidth = '80px';
             console.log('Col', index, 'neue Breite:', col.style.width);
         });
-
-        // Remove text overflow
-        const span = document.querySelector('.fc-timegrid-axis-cushion');
-        if (span) {
-            span.style.overflow = 'visible';
-            span.style.textOverflow = 'clip';
-            span.style.maxWidth = 'none';
-            span.style.width = '100%';
-
-            // Adjust parent
-            if (span.parentElement) {
-                span.parentElement.style.overflow = 'visible';
-                span.parentElement.style.maxWidth = 'none';
-            }
-
-            console.log('Text-Overflow behoben!');
-        }
 
         // Text will be centered
         const allTimeLabels = document.querySelectorAll('.fc-timegrid-slot-label-cushion');

@@ -57,7 +57,7 @@ class AppointmentController extends AbstractController
                 ]);
             }
 
-            // Make sure a room cannot be selected when already in use
+            // Prevent overbooking a room
             $conflictingAppointment = $appointmentRepository
                 ->createQueryBuilder('ap')
                 ->where('ap.room = :roomId')
@@ -74,8 +74,8 @@ class AppointmentController extends AbstractController
                 $this->addFlash('error', sprintf(
                     'Der Behandlungsraum "%s" ist zwischen %s und %s bereits belegt (Termin: %s)!',
                     $room->getLabel(),
-                    $start->format('d.m.Y H:i'),
-                    $end->format('d.m.Y H:i'),
+                    $start->format('H:i'),
+                    $end->format('H:i'),
                     $conflictingAppointment->getTitle()
                 ));
 
@@ -84,8 +84,30 @@ class AppointmentController extends AbstractController
                 ]);
             }
 
-            // TODO: Make sure a therapist cannot be selected when already in appointment
+            // Prevent overbooking a therapist
+            $conflictingTherapist = $appointmentRepository
+                ->createQueryBuilder('ap')
+                ->where('ap.therapist = :therapistId AND ap.start < :end AND ap.end > :start')
+                ->setParameter('therapistId', $therapist->getId())
+                ->setParameter('start', $start)
+                ->setParameter('end', $end)
+                ->setMaxResults(1)
+                ->getQuery()
+                ->getOneOrNullResult();
+            // Flash-Message
+            if ($conflictingTherapist) {
+                $this->addFlash('error', sprintf(
+                    'Achtung, Terminüberschneidung! %s hat bereits einen Termin von %s bis %s Uhr: %s',
+                    $therapist->getUser()->getName(),
+                    $start->format('H:i'),
+                    $end->format('H:i'),
+                    $conflictingTherapist->getTitle()
+                ));
 
+                return $this->render('appointment/new.html.twig', [
+                    'form' => $form,
+                ]);
+            }
 
             // Create appointment
             $appointment = new Appointment(
