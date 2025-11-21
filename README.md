@@ -5,7 +5,12 @@ PhysioApp is a web application for managing physiotherapy appointments, patient 
 ## Features
 
 ### Core Functionality
-* **User Management** - Multi-role system (Admin, Therapist, Assistant)
+* **User Management** 
+- Multi-role system (Admin, Therapist, Assistant)
+- Admin panel for user registration
+- Password policy enforcement (min 14 characters)
+- Forced password change on first login
+- Role-based access control
 * **Appointment Scheduling** - Interactive calendar with FullCalendar.js
 * **Therapist Management** - Appointment scheduling and availability tracking
 * **Room Management** - Treatment room booking and conflict prevention
@@ -19,14 +24,22 @@ PhysioApp is a web application for managing physiotherapy appointments, patient 
 * Responsive design
 * Performance optimized with caching (5 min TTL, tag-based invalidation)
 
+### Admin Features 
+* **User Registration** - Create new users with role assignment
+* **Form Validation** - Username (min 5 chars), password requirements
+* **Automatic Setup** - Practice assignment, password hashing
+* **Flash Messages** - User feedback for all actions
+
 ### Development Status
 ⚠️ **Note:** The current calendar implementation is a **prototype** using FullCalendar.js.
 Depending on project timeline, this may be replaced with a modern frontend framework for better integration and maintainability.
 
 **Current Implementation:**
 - Backend: Symfony 7.3.6 + Doctrine ORM
-- Frontend: FullCalendar.js (tattali/calendar-bundle)
+- Frontend: Bootstrap 5, Twig templates
+- Calendar: FullCalendar.js (tattali/calendar-bundle)
 - Cache: Symfony TagAwareCache (Filesystem Adapter)
+- Forms: Symfony Form Component
 
 **Potential Future Improvements:**
 - Replace FullCalendar.js with modern frontend framework (compatible with Vue.js)
@@ -38,9 +51,10 @@ Framework and architecture choice will depend on project scope, timeline and spe
 
 * **Framework:** Symfony 7.3.6
 * **Database:** PostgreSQL/MySQL
-* **Frontend:** Bootstrap 5, FullCalendar.js
-* **Assets:** Symfony AssetMapper
-* **Authentication:** Symfony Security
+* **Frontend:** Bootstrap 5, Twig, FullCalendar.js
+* **Planned:** Vue.js integration (symfony/ux-vue)
+* **Assets:** Symfony AssetMapper, Webpack Encore (for Vue)
+* **Authentication:** Symfony Security with password hashing
 * **Cache:** Symfony Cache (TagAwareCache with Filesystem Adapter)
 
 ## Installation
@@ -48,6 +62,7 @@ Framework and architecture choice will depend on project scope, timeline and spe
 ### Prerequisites
 * PHP 8.4
 * Composer
+* Node.js & npm
 * Symfony CLI (recommended)
 * PostgreSQL or MySQL
 
@@ -65,37 +80,53 @@ Framework and architecture choice will depend on project scope, timeline and spe
 ```
 This will automatically install all required bundles (see Dependencies section below)
 
-3. **Configure environment:**
+3. **Install JavaScript dependencies:**
+```bash
+   npm install
+```
+
+4. **Configure environment:**
 ```bash
    cp .env .env.local
    # Edit .env.local with your database credentials
 ```
 
-4. **Create database and run migrations:**
+5. **Create database and run migrations:**
 ```bash
    php bin/console doctrine:database:create
    php bin/console doctrine:migrations:migrate
 ```
 
-5. **Load fixtures (optional - for development):**
+6. **Load fixtures (optional - for development):**
 ```bash
    php bin/console doctrine:fixtures:load
 ```
+**Default test users:**
+- Admin: Michael Bauer / administrator
+- Therapists: T. Hoffmann / 123456789 (and 3 more)
+- Assistants: P. Meyer / password123 (and 3 more)
 
-6. **Clear cache:**
+7. **Compile assets:**
+```bash
+   npm run dev
+   # or for watching changes:
+   npm run watch
+```
+
+8. **Clear cache:**
 ```bash
    php bin/console cache:clear
 ```
 
-7. **Start development server:**
+9. **Start development server:**
 ```bash
    symfony serve
    # or
    php -S localhost:8000 -t public
 ```
 
-8. **Access the application:**
-   Open `http://localhost:8000` in your browser
+10. **Access the application:**
+    Open `http://localhost:8000` in your browser
 
 ## Dependencies
 
@@ -106,8 +137,17 @@ This project uses the following key Symfony bundles (automatically installed via
 * **symfony/form** - Form handling
 * **symfony/security-bundle** - Authentication & Authorization
 * **symfony/asset-mapper** - Asset management
+* **symfony/webpack-encore-bundle** - Asset compilation
+* **symfony/ux-vue** - Vue.js integration (planned)
 * **symfony/stimulus-bundle** - Stimulus framework
 * **symfony/cache** - Performance optimization with tagged cache
+* **symfony/validator** - Form validation
+* **symfony/password-hasher** - Secure password hashing
+
+### JavaScript Dependencies (npm)
+* **@symfony/webpack-encore** - Asset bundler
+* **bootstrap** - CSS framework
+* **fullcalendar** - Calendar library
 
 For a complete list, see `composer.json`
 
@@ -122,19 +162,34 @@ PhysioApp/
 │   └── vendor/            # Vendor assets (stimulus, etc.)
 ├── bin/                   # Console executable
 ├── config/                # Configuration files
+│   └── packages/          # Bundle configurations (security.yaml, cache.yaml)
 ├── migrations/            # Database migrations
 ├── public/                # Web root
 │   ├── css/              # Public CSS files (calendar-fix.css)
 │   └── index.php         # Entry point
 ├── src/
-│   ├── Controller/       # Controllers (AppointmentController, etc.)
+│   ├── Controller/       # Controllers
+│   │   ├── Admin/        # Admin controllers (UserController)
+│   │   ├── AppointmentController.php
+│   │   └── ...
 │   ├── DataFixtures/     # Test/demo data
-│   ├── Entity/           # Doctrine entities (Appointment, Patient, etc.)
+│   ├── Entity/           # Doctrine entities
+│   │   ├── User.php      # User entity (with mustChangePassword field)
+│   │   ├── Role.php      # Role entity
+│   │   ├── Appointment.php
+│   │   └── ...
 │   ├── EventSubscriber/  # Event subscribers (CalendarSubscriber)
-│   ├── Form/             # Form types (AppointmentType, etc.)
+│   ├── Form/             # Form types
+│   │   ├── UserType.php  # User registration form
+│   │   ├── AppointmentType.php
+│   │   └── ...
 │   ├── Repository/       # Database repositories
 │   └── Security/         # Security components
 ├── templates/            # Twig templates
+│   ├── admin/            # Admin area templates
+│   │   └── user/         # User management
+│   │       └── new.html.twig  # User registration form
+│   ├── appointment/      # Appointment views
 │   ├── appointment/      # Appointment views
 │   ├── calendar/         # Calendar views (index.html.twig)
 │   ├── dashboard/        # Dashboard views
@@ -158,6 +213,13 @@ Calendar behavior can be customized in `assets/javascript/calendar.js`:
 - Slot duration (default: 10 minutes)
 - German localization
 
+### Security Settings
+Security configuration in `config/packages/security.yaml`:
+- Password hashing: bcrypt algorithm
+- Role hierarchy: ROLE_ADMIN > ROLE_THERAPEUT > ROLE_ASSISTANT
+- Access control: Route-based role restrictions
+- Login: Form-based authentication
+
 ### Custom Styling
 
 Calendar styling can be customized in `public/css/calendar-fix.css`
@@ -176,6 +238,13 @@ Run migrations:
 php bin/console doctrine:migrations:migrate
 ```
 
+### Creating New Forms
+
+Generate a form type:
+```bash
+php bin/console make:form
+```
+
 ### Clear Cache
 ```bash
 php bin/console cache:clear
@@ -183,17 +252,58 @@ php bin/console cache:clear
 
 ### Asset Management
 
-Assets are managed with Symfony AssetMapper. After modifying assets:
+Assets are compiled with Webpack Encore:
 ```bash
-rm -rf public/assets
+# Development build
+npm run dev
+
+# Watch for changes
+npm run watch
+
+# Production build
+npm run build
+```
+
+After modifying assets:
+```bash
 php bin/console cache:clear
 ```
 
-## User Roles
+### Available Routes
 
-* **ROLE_ADMIN** - Full system access
-* **ROLE_ASSISTANT** - Appointment and patient management
-* **ROLE_THERAPIST** - View and manage own appointments
+View all routes:
+```bash
+php bin/console debug:router
+```
+
+Key routes:
+- `/login` - User login
+- '/overview`- User dashboard
+- `/admin/users/new` - User registration (Admin only)
+- `/calendar` - Calendar view
+
+
+## User Roles & Permissions
+
+### ROLE_ADMIN
+- Full system access
+- User management (create, edit, delete)
+- All appointment and patient operations
+
+### ROLE_THERAPIST
+- View and manage own appointments
+- Limited calendar access
+
+### ROLE_ASSISTANT
+- Appointment scheduling
+- Calendar view access and managing appointments
+
+### Security Features
+- **Password Policy:** Minimum 14 characters
+- **First Login:** Forced password change for new users
+- **Password Hashing:** Secure bcrypt algorithm
+- **CSRF Protection:** All forms protected
+- **Role-Based Access:** Route-level authorization
 
 ## Performance & Caching
 
@@ -206,3 +316,31 @@ The application uses Symfony's cache system to optimize calendar event loading:
 - **Strategy:** Tagged cache with automatic invalidation
 - **TTL:** 5 minutes (backup mechanism)
 - **Storage:** `var/cache/dev/pools/app`
+
+### Cache Tags
+- `appointments` - Calendar events
+- Automatic invalidation on create/update/delete operations
+
+
+## Testing
+
+### Test Users (from fixtures)
+
+**Admin:**
+- Username: Michael Bauer
+- Password: administrator
+
+**Therapists:**
+- T. Hoffmann / 123456789
+- M. Weber / ChangeMyPassword
+- C. Schulz / OneTwoThree4Five
+- L. Fischer / ThisIsN0tAG00dPassword
+
+**Assistants:**
+- P. Meyer / password123
+- S. Müller / testpassword
+- J. Schmidt / testing
+- A. Bauer / example
+
+**Note:** All fixture users have `mustChangePassword` set to `false` for easier testing.
+
