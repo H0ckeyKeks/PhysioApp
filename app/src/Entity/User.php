@@ -41,6 +41,9 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\OneToMany(mappedBy: 'user', targetEntity: Therapist::class)]
     private Collection $therapists;
 
+    #[ORM\Column(type: Types::BOOLEAN)]
+    private bool $mustChangePassword = true;   // Default; new users have to always change their passwords after 1. login
+
 
     public function __construct(string $name, string $passwordHash, Role $role, Practice $practice) {
         $this->name = $name;
@@ -143,5 +146,15 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         $roles[] = 'ROLE_USER';
 
         return array_unique($roles);
+    }
+
+    // Getter for mustChangePassword
+    public function isMustChangePassword(): bool{
+        return $this->mustChangePassword;
+    }
+
+    public function setMustChangePassword(bool $mustChangePassword): static{
+        $this->mustChangePassword = $mustChangePassword;
+        return $this;
     }
 }
