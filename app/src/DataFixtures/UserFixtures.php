@@ -25,6 +25,7 @@ class UserFixtures extends Fixture implements DependentFixtureInterface
             $this->getReference(RoleFixtures::ROLE_ADMIN_REFERENCE, Role::class),
             $practice
         );
+        $admin->setMustChangePassword(false);
         $manager->persist($admin);
         $this->addReference(self::ADMIN_USER_REFERENCE, $admin);
 
@@ -38,6 +39,7 @@ class UserFixtures extends Fixture implements DependentFixtureInterface
                 $this->getReference(RoleFixtures::ROLE_THERAPIST_REFERENCE, Role::class),
                 $practice
             );
+            $therapistUser->setMustChangePassword(false);
             $manager->persist($therapistUser);
             $this->addReference('user-therapist-' . $i, $therapistUser);
         }
@@ -52,6 +54,7 @@ class UserFixtures extends Fixture implements DependentFixtureInterface
                 $this->getReference(RoleFixtures::ROLE_ASSISTANT_REFERENCE, Role::class),
                 $practice
             );
+            $assistantUser->setMustChangePassword(false);
             $manager->persist($assistantUser);
             $this->addReference('user-assistant-' . $i, $assistantUser);
         }
