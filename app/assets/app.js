@@ -1,7 +1,5 @@
 import { registerVueControllerComponents } from '@symfony/ux-vue';
-import 'bootstrap/dist/css/bootstrap.min.css';
-import 'bootstrap';
-import 'bootstrap-icons/font/bootstrap-icons.css';
+
 // import './stimulus_bootstrap.js';
 /*
  * Welcome to your app's main JavaScript file!
