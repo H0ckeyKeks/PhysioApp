@@ -11,6 +11,12 @@ PhysioApp is a web application for managing physiotherapy appointments, patient 
 - Password policy enforcement (min 14 characters)
 - Forced password change on first login
 - Role-based access control
+* **Password change workflow:**
+- LoginSuccessHandler checks `mustChangePassword` flag after login
+- Automatic redirect to `\change-password` if required
+- Current password validation before allowing change
+- Role-based redirect after successful password update
+
 * **Appointment Scheduling** - Interactive calendar with FullCalendar.js
 * **Therapist Management** - Appointment scheduling and availability tracking
 * **Room Management** - Treatment room booking and conflict prevention
@@ -25,7 +31,14 @@ PhysioApp is a web application for managing physiotherapy appointments, patient 
 * Performance optimized with caching (5 min TTL, tag-based invalidation)
 
 ### Admin Features 
+* **User Management Dashboard**
+    - Overview table with ID, username, role, last login, password status
+    - Color-coded role badges (Admin, Therapist, Assistant)
+    - CRUD operations (Create, Read, Update, Delete)
+    - Confirmation modal before user deletion
+    - CSRF-protected delete operations
 * **User Registration** - Create new users with role assignment
+* **User Editing** - Modify user details and roles
 * **Form Validation** - Username (min 5 chars), password requirements
 * **Automatic Setup** - Practice assignment, password hashing
 * **Flash Messages** - User feedback for all actions
@@ -278,8 +291,12 @@ php bin/console debug:router
 
 Key routes:
 - `/login` - User login
-- '/overview`- User dashboard
+- `/overview`- User dashboard
+- `/change-password` - Forced password change (new users)
+- `/admin` - Admin dashboard with user management
 - `/admin/users/new` - User registration (Admin only)
+- `/admin/users/{id}/edit` - Edit user
+- `/admin/users/{id}/delete` - Delete user (with CSRF protection)
 - `/calendar` - Calendar view
 
 
@@ -304,6 +321,9 @@ Key routes:
 - **Password Hashing:** Secure bcrypt algorithm
 - **CSRF Protection:** All forms protected
 - **Role-Based Access:** Route-level authorization
+- **Password Validation:** Current password verification before allowing changes
+- **LoginSuccessHandler:** Custom Authentication flow with password checks
+- **Modal Confirmations:** Dangerous operations require explicit confirmation
 
 ## Performance & Caching
 
@@ -344,3 +364,22 @@ The application uses Symfony's cache system to optimize calendar event loading:
 
 **Note:** All fixture users have `mustChangePassword` set to `false` for easier testing.
 
+
+## Known Issues & Design Decisions
+
+### Calendar Implementation
+The current calendar uses FullCalendar.js via tattali/calendar-bundle. Known limitations:
+- Dynamic row height adjustment not possible (workaround: hover effect for time display)
+- Simultaneous appointments display overlapping instead of side-by-side
+- CSS customization requires JavaScript overrides
+
+These limitations may be addressed by replacing the bundle with a modern frontend framework in future iterations.
+
+### Password Reset
+**Intentional Design Decision:** No self-service password reset implemented.
+
+**Reason:** A password reset without verification (email/SMS) would pose a security risk, as anyone could reset passwords by knowing usernames.
+
+**Solution:** Administrators can reset passwords via the admin dashboard after personal identity verification. This approach is appropriate for small team environments and maintains security through human verification.
+
+**Future Enhancement:** Email-based password reset with token verification can be implemented if SMTP server access becomes available.
