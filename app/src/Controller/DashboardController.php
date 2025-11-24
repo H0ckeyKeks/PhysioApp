@@ -29,6 +29,6 @@ class DashboardController extends AbstractController
     #[Route('/', name: 'home')]
     public function home(): Response
     {
-        return $this->render('dashboard/overview.html.twig');
+        return $this->render('dashboard/home.html.twig');
     }
 }
