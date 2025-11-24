@@ -18,6 +18,9 @@ class UserType extends AbstractType
 {
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
+        // Check if user already exists (edit mode)
+        $isEdit = $options['data']->getId() !== null;
+
         $builder
             // Use name instead of username because User.php (entity) has a field called name
             // FormType needs to use the same field name as the entity
@@ -41,6 +44,7 @@ class UserType extends AbstractType
                 'type' => PasswordType::class,
                 // Make sure plain passwords are not directly saved in the entity
                 'mapped' => false,
+                'required' => $isEdit,
                 'first_options' => [
                     'label' => 'Passwort',
                     'attr' => [
@@ -54,7 +58,7 @@ class UserType extends AbstractType
                     ],
                 ],
                 'invalid_message' => 'Die Passwörter müssen übereinstimmen',
-                'constraints' => [
+                'constraints' => $isEdit ? [] : [
                     new NotBlank([
                         'message' => 'Bitte geben Sie ein Passwort ein',
                     ]),
@@ -63,6 +67,7 @@ class UserType extends AbstractType
                         'minMessage' => 'Das Passwort muss mindestens {{ limit }} Zeichen lang sein',
                     ]),
                 ],
+                'help'=> $isEdit ? 'Leer lassen, um Passwort nicht zu verändern' : null,
             ])
 
             // Using EntityType instead of select since EntityType prevents manipulation, validates data

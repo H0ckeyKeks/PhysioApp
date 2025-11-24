@@ -73,4 +73,58 @@ class UserController extends AbstractController
             'form' => $form,
         ]);
     }
+
+    #[Route('/{id}/edit', name: 'admin_user_edit', methods: ['GET', 'POST'])]
+    public function edit(
+        Request $request,
+        User $user,
+        EntityManagerInterface $entityManager,
+        UserPasswordHasherInterface $passwordHasher
+    ): Response
+    {
+        $form = $this->createForm(UserType::class, $user);
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            // Only hash password when entered
+            $plainPassword = $form->get('plainPassword')->getData();
+            if (!empty($plainPassword)) {
+                $hashedPassword = $passwordHasher->hashPassword($user, $plainPassword);
+                $user->setPasswordHash($hashedPassword);
+                // If new password is set -> needs to be changed on next login
+                $user->setMustChangePassword(true);
+            }
+
+            $entityManager->flush();
+
+            $this->addFlash('success', 'Der Benutzer "' . $user->getName() . '" wurde erfolgreich aktualisiert!');
+
+            return $this->redirectToRoute('admin_dashboard');
+        }
+
+        return $this->render('admin/user/edit.html.twig', [
+            'form' => $form,
+            'user' => $user,
+        ]);
+    }
+
+    #[Route('/{id}', name: 'admin_user_delete', methods: ['POST'])]
+    public function delete(
+        Request $request,
+        User $user,
+        EntityManagerInterface $entityManager,
+    ): Response
+    {
+        if ($this->isCsrfTokenValid('delete_user', $request->request->get('_token'))) {
+            $userName = $user->getName();
+            $entityManager->remove($user);
+            $entityManager->flush();
+
+            $this->addFlash('success', 'Der Benutzer "' . $userName . '"wurde erfolgreich gelöscht');
+        } else {
+           $this->addFlash('error', 'Ungültiger CSRF Token');
+        }
+
+        return $this->redirectToRoute('admin_dashboard');
+    }
 }

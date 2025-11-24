@@ -3,31 +3,31 @@
 {% block title %}Neuen Benutzer anlegen{% endblock %}
 
 {% block body %}
-<div class="container mt-5">
-    <div class="row justify-content-center">
-        <div class="col-md-8">
-            <div class="card">
-                <div class="card-header">
-                    <h3 class="mb-0">Neuen Benutzer anlegen</h3>
-                </div>
-                <div class="card-body">
-                    {# Show flash messages #}
-                    {% for label, messages in app.flashes %}
-                        {% for message in messages %}
-                            <div class="alert alert-{{ label }} alert-dismissable fade show" role="alert">
-                                {{  message }}
-                                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-                            </div>
+    <div class="container mt-5">
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="mb-0">Neuen Benutzer anlegen</h3>
+                    </div>
+                    <div class="card-body">
+                        {# Show flash messages #}
+                        {% for label, messages in app.flashes %}
+                            {% for message in messages %}
+                                <div class="alert alert-{{ label }} alert-dismissible fade show" role="alert">
+                                    {{ message }}
+                                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                                </div>
+                            {% endfor %}
                         {% endfor %}
-                    {% endfor %}
 
-                    {# form rendering #}
-                    {{  form_start(form, {'attr': {'novalidate': 'novalidate'}}) }}
+                        {# form rendering #}
+                        {{ form_start(form, {'attr': {'novalidate': 'novalidate'}}) }}
 
                         <div class="mb-3">
-                            {{  form_label(form.name, null, {'label_attr': {'class': 'form-label'}}) }}
-                            {{  form_widget(form.name, {'attr': {'class': 'form-control'}}) }}
-                            {{  form_errors(form.name) }}
+                            {{ form_label(form.name, null, {'label_attr': {'class': 'form-label'}}) }}
+                            {{ form_widget(form.name, {'attr': {'class': 'form-control'}}) }}
+                            {{ form_errors(form.name) }}
                         </div>
 
                         <div class="mb-3">
@@ -49,7 +49,7 @@
                         </div>
 
                         {# CSRF Token #}
-                        {{  form_row(form._token) }}
+                        {{ form_row(form._token) }}
 
                         <div class="d-grid gap-2 d-md-flex justify-content-md-between mt-4">
                             <a href="{{ path('admin_dashboard') }}" class="btn btn-secondary">
@@ -59,12 +59,12 @@
                                 Benutzer anlegen
                             </button>
                         </div>
-                    {{  form_end(form, {'render_rest': false}) }}
+                        {{ form_end(form, {'render_rest': false}) }}
+                    </div>
                 </div>
             </div>
         </div>
     </div>
-</div>
 {% endblock %}
 
 

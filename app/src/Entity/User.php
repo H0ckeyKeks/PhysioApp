@@ -44,6 +44,9 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column(type: Types::BOOLEAN)]
     private bool $mustChangePassword = true;   // Default; new users have to always change their passwords after 1. login
 
+    #[ORM\Column(type: Types::DATETIME_IMMUTABLE, nullable: true)]
+    private ?\DateTimeImmutable $lastLoginAt = null;
+
 
     public function __construct(string $name, string $passwordHash, Role $role, Practice $practice) {
         $this->name = $name;
@@ -155,6 +158,17 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
 
     public function setMustChangePassword(bool $mustChangePassword): static{
         $this->mustChangePassword = $mustChangePassword;
+        return $this;
+    }
+
+    public function getLastLoginAt(): ?\DateTimeImmutable
+    {
+        return $this->lastLoginAt;
+    }
+
+    public function setLastLoginAt(?\DateTimeImmutable $lastLoginAt): static
+    {
+        $this->lastLoginAt = $lastLoginAt;
         return $this;
     }
 }

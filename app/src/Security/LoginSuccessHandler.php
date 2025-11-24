@@ -23,14 +23,22 @@ class LoginSuccessHandler implements AuthenticationSuccessHandlerInterface
     {
         $roles = $token->getRoleNames();
 
+        // Admin
         if (in_array('ROLE_ADMIN', $roles, true)) {
-            return new RedirectResponse($this->router->generate('overview'));
+            return new RedirectResponse($this->router->generate('admin_dashboard'));
         }
 
+        // Therapist (may change)
         if (in_array('ROLE_THERAPEUT', $roles, true)) {
             return new RedirectResponse($this->router->generate('overview'));
         }
 
+        // Assistant
+        if (in_array('ROLE_ASSISTANT', $roles, true)) {
+            return new RedirectResponse($this->router->generate('overview'));
+        }
+
+        // Fallback
         return new RedirectResponse($this->router->generate('overview'));
     }
 }

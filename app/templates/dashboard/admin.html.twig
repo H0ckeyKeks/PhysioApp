@@ -3,5 +3,108 @@
 {% block title %}Admin Dashboard{% endblock %}
 
 {% block body %}
-    <h1>Willkommen im Admin Dashboard!</h1>
+
+<div class="row">
+    <!-- Sidebar -->
+    <nav class="col-md-2 d-none d-md-block bg-light border-end vh-100">
+        <div class="p-3">
+            <ul class="nav flex-column">
+                <li class="nav-item"><a class="nav-link active" href="{{  path('overview') }}">Terminübersicht</a></li>
+                <li class="nav-item"><a class="nav-link active" href="{{ path('admin_user_new') }}">Benutzer anlegen</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="col-md-10 p-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2>Benutzerübersicht</h2>
+            <a href="{{ path('admin_user_new') }}" class="btn btn-primary">Benutzer anlegen</a>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-bordered align-middle">
+                <thead class="table-light">
+                <tr>
+                    <th>Id</th>
+                    <th>Name</th>
+                    <th>Benutzername</th>
+                    <th>Rolle</th>
+                    <th>Letzter Login</th>
+                    <th>Funktionen</th>         {#  edit mode or delete #}
+
+                </tr>
+                </thead>
+                <tbody>
+                {% for user in users %}
+                    <tr>
+                        <td>{{ user.id }}</td>
+                        <td>{{ user.name }}</td>
+                        <td>{{ user.name }}</td> {# username for login #}
+                        <td>
+                            {%  if user.role %}
+                                {% set roleName = user.role.rolename %}
+                                {% if roleName == 'ROLE_ADMIN' %}
+                                    <span class="badge bg-danger">Admin</span>
+                                {% elseif roleName == 'ROLE_THERAPEUT' %}
+                                    <span class="badge bg-primary">Therapeut</span>
+                                {% elseif roleName == 'ROLE_ASSISTANT' %}
+                                    <span class="badge bg-info">Assistent</span>
+                                {% else %}
+                                    <span class="badge bg-secondary">{{ roleName }}</span>
+                                {% endif %}
+                            {% else %}
+                                <span class="badge bg-secondary">Keine Rolle</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if user.lastLoginAt %}
+                                {{  user.lastLoginAt|date('d.m.Y H:i') }} Uhr
+                            {% else %}
+                                <span class="text-muted">Noch nie</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <a href="{{ path("admin_user_edit", {"id": user.id}) }}"
+                               class="btn btn-sm btn-outline-primary me-1">
+                                <i class="bi bi-pencil"></i>Bearbeiten
+                            </a>
+                            <button type="button"
+                                    class="btn btn-sm btn-outline-danger"
+                                    data-bs-toggle="modal"
+                                    data-bs-target="#deleteModal{{  user.id }}">
+                                <i class="bi bi-trash"></i> Löschen
+                            </button>
+
+                            <!-- Delete modal -->
+                            <div class="modal fade" id="deleteModal{{ user.id }}" tabindex="-1">
+                                <div class="modal-dialog">
+                                    <div class="modal-content">
+                                        <div class="modal-header">
+                                            <h5 class="modal-title">Benutzer löschen</h5>
+                                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                        </div>
+                                        <div class="modal-body">
+                                            Möchten Sie den Benutzer <strong>{{ user.name }}</strong> wirklich löschen?
+                                        </div>
+                                        <div class="modal-footer">
+                                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Abbrechen</button>
+                                            <form method="post" action="{{ path("admin_user_delete", {"id": user.id}) }}" style="display: inline;">
+                                                <input type="hidden" name="_token" value="{{ csrf_token("delete_user") }}">
+                                                <button type="submit" class="btn btn-danger">Löschen</button>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="5" class="text-center text-muted">Keine Benutzer vorhanden</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </main>
+</div>
+
 {% endblock %}
