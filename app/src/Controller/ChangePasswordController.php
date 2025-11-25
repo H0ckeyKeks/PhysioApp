@@ -60,7 +60,7 @@ class ChangePasswordController extends AbstractController
             if(in_array('ROLE_ADMIN', $roles)){
                 return $this->redirectToRoute('admin_dashboard');
             }
-            if(in_array('ROLE_THERAPEUT', $roles)){
+            if(in_array('ROLE_THERAPIST', $roles)){
                 return $this->redirectToRoute('overview');
             }
 

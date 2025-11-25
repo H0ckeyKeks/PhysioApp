@@ -45,7 +45,7 @@ class LoginSuccessHandler implements AuthenticationSuccessHandlerInterface
         }
 
         // Therapist (may change)
-        if (in_array('ROLE_THERAPEUT', $roles, true)) {
+        if (in_array('ROLE_THERAPIST', $roles, true)) {
             return new RedirectResponse($this->router->generate('overview'));
         }
 

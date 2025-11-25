@@ -25,7 +25,7 @@ class RoleFixtures extends Fixture
         $this->addReference(self::ROLE_ASSISTANT_REFERENCE, $roleAssistant);
 
         // Therapist
-        $roleTherapist = new Role("ROLE_THERAPEUT");
+        $roleTherapist = new Role("ROLE_THERAPIST");
         $manager->persist($roleTherapist);
         $this->addReference(self::ROLE_THERAPIST_REFERENCE, $roleTherapist);
 

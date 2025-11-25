@@ -184,7 +184,7 @@ class AppointmentController extends AbstractController
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
-            // Retreive data from form
+            // Retrieve data from form
             $therapist = $form->get('therapist')->getData();
             $patient = $form->get('patient')->getData();
             $room = $form->get('room')->getData();

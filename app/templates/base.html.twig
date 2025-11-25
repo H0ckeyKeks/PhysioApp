@@ -42,13 +42,13 @@
 
                 {# Therapeuten Dashboard - nur für Therapeuten #}
                 {% if is_granted('ROLE_THERAPIST') %}
-                    <a class="nav-link" href="#">
-                        <i class="bi bi-clipboard-heart"></i> Therapeut Dashboard
+                    <a class="nav-link" href="{{ path('therapist_patients') }}">
+                        <i class="bi bi-clipboard-heart"></i> Patientenübersicht
                     </a>
                 {% endif %}
 
                 <a class="nav-link" href="#">Therapien</a>
-                <a class="nav-link" href="#">Patienten</a>
+                <a class="nav-link" href="{{  path('patients_list') }}">Patienten</a>
                 <a class="nav-link" href="{{ path('app_calendar') }}">Kalender</a>
                 <a class="nav-link" href="#">Abrechnung</a>
             </div>

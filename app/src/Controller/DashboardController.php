@@ -19,7 +19,7 @@ class DashboardController extends AbstractController
         return $this->render('dashboard/admin.html.twig', ['users' => $users]);
     }
 
-    #[Route('/therapeut', name: 'therapeut_dashboard')]
+    #[Route('/therapist', name: 'therapist_dashboard')]
     #[IsGranted('ROLE_THERAPIST')]
     public function therapeut(): Response
     {

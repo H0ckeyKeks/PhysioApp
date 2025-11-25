@@ -229,7 +229,7 @@ Calendar behavior can be customized in `assets/javascript/calendar.js`:
 ### Security Settings
 Security configuration in `config/packages/security.yaml`:
 - Password hashing: bcrypt algorithm
-- Role hierarchy: ROLE_ADMIN > ROLE_THERAPEUT > ROLE_ASSISTANT
+- Role hierarchy: ROLE_ADMIN > ROLE_THERAPIST > ROLE_ASSISTANT
 - Access control: Route-based role restrictions
 - Login: Form-based authentication
 
