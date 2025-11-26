@@ -6,16 +6,22 @@ PhysioApp is a web application for managing physiotherapy appointments, patient 
 
 ### Core Functionality
 * **User Management** 
-- Multi-role system (Admin, Therapist, Assistant)
-- Admin panel for user registration
-- Password policy enforcement (min 14 characters)
-- Forced password change on first login
-- Role-based access control
+  - Multi-role system (Admin, Therapist, Assistant)
+  - Admin panel for user registration
+  - Password policy enforcement (min 14 characters)
+  - Forced password change on first login
+  - Role-based access control
+
 * **Password change workflow:**
-- LoginSuccessHandler checks `mustChangePassword` flag after login
-- Automatic redirect to `\change-password` if required
-- Current password validation before allowing change
-- Role-based redirect after successful password update
+  - LoginSuccessHandler checks `mustChangePassword` flag after login
+  - Automatic redirect to `\change-password` if required
+  - Current password validation before allowing change
+  - Role-based redirect after successful password update
+
+* **Patient Management:**
+  * Complete CRUD operations (Create, Read, Update, Delete)
+  * Duplicate detection (nae + date of birth)
+  * CSRF-protected delete operations
 
 * **Appointment Scheduling** - Interactive calendar with FullCalendar.js
 * **Therapist Management** - Appointment scheduling and availability tracking
@@ -69,6 +75,7 @@ Framework and architecture choice will depend on project scope, timeline and spe
 * **Assets:** Symfony AssetMapper, Webpack Encore (for Vue)
 * **Authentication:** Symfony Security with password hashing
 * **Cache:** Symfony Cache (TagAwareCache with Filesystem Adapter)
+* **ORM Pattern:** Rich Domain Model with constructor validation
 
 ## Installation
 
@@ -202,6 +209,10 @@ PhysioApp/
 │   ├── admin/            # Admin area templates
 │   │   └── user/         # User management
 │   │       └── new.html.twig  # User registration form
+│   ├── patient/            # Patient management views
+│   │   └── list.html.twig  # Patient overview
+│   │   └── new.html.twig   # Create patient form
+│   │   └── ...
 │   ├── appointment/      # Appointment views
 │   ├── appointment/      # Appointment views
 │   ├── calendar/         # Calendar views (index.html.twig)
@@ -298,6 +309,11 @@ Key routes:
 - `/admin/users/{id}/edit` - Edit user
 - `/admin/users/{id}/delete` - Delete user (with CSRF protection)
 - `/calendar` - Calendar view
+- `/patients` - Patient list
+- `/patients/new` - Create a new patient
+- `/patients/{id}` - View patient details
+- `/patients/{id}/edit` - Edit patient
+- `/patients/{id}/delete` - Delete patient
 
 
 ## User Roles & Permissions
@@ -383,3 +399,20 @@ These limitations may be addressed by replacing the bundle with a modern fronten
 **Solution:** Administrators can reset passwords via the admin dashboard after personal identity verification. This approach is appropriate for small team environments and maintains security through human verification.
 
 **Future Enhancement:** Email-based password reset with token verification can be implemented if SMTP server access becomes available.
+
+### Form Handling - Rich Domain Model
+**Design decision:** Patient and Appointment entities use constructor validation with required parameters.
+
+**Implementation:**
+- Construct parameters ensure data integrity of each entity
+- No `data_class`in FormTypes
+- Manual form data extraction: `$form->get('field')->getData()`
+- Manual entity creation and updates in controller
+
+**Advantages:**
+- Type safety: Entities are always in a valid state
+- Database constraints match PHP types (-> no nullable properties)
+
+**Trade-offs:**
+- More controller code compared to Symfony form binding
+- Manual data conversion needed (for example: DateTime to string for dateofBirth)
