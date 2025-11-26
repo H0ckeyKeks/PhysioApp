@@ -12,7 +12,7 @@ use Symfony\Component\Routing\Annotation\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use App\Form\PatientType;
 
-#[Route('/patienten')]
+#[Route('/patients')]
 #[IsGranted('IS_AUTHENTICATED_FULLY')]
 class PatientController extends AbstractController
 {

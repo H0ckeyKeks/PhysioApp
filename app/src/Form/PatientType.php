@@ -89,7 +89,7 @@ class PatientType extends AbstractType
                 'required' => true,
                 'placeholder' => 'Bitte wählen Sie eine Krankenkasse aus...',
                 'data' => $patient ? $patient->getHealthInsurance() : null,
-                'attr' => ['class' => 'form-control'],
+                'attr' => ['class' => 'form-select'],
             ])
         ;
     }

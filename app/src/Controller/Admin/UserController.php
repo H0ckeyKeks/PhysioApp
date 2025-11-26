@@ -115,6 +115,14 @@ class UserController extends AbstractController
         EntityManagerInterface $entityManager,
     ): Response
     {
+        $currentUser = $this->getUser();
+
+        // Check if user tries to delete itself
+        if ($currentUser->getId() === $user->getId()) {
+            $this->addFlash('error', 'Sie können sich nicht selbst löschen!');
+            return $this->redirectToRoute('admin_dashboard');
+        }
+
         if ($this->isCsrfTokenValid('delete_user', $request->request->get('_token'))) {
             $userName = $user->getName();
             $entityManager->remove($user);
@@ -122,9 +130,8 @@ class UserController extends AbstractController
 
             $this->addFlash('success', 'Der Benutzer "' . $userName . '"wurde erfolgreich gelöscht');
         } else {
-           $this->addFlash('error', 'Ungültiger CSRF Token');
+            $this->addFlash('error', 'Ungültiger CSRF Token');
         }
-
         return $this->redirectToRoute('admin_dashboard');
     }
 }
