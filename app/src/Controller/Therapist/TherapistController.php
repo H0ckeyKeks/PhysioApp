@@ -12,6 +12,5 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 #[IsGranted('ROLE_THERAPIST')]
 class TherapistController extends AbstractController
 {
-   #[Route('/patients', name: 'therapist_patients')]
-
+  // Hier code einfügen
 }

@@ -1,0 +1,140 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Patient: {{ patient.surname }} {{ patient.name }}{% endblock %}
+
+{% block body %}
+    <div class="container mt-5">
+        <div class="row justify-content-center">
+            <div class="col-md-10">
+                <div class="card">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h3 class="mb-0">Patient: {{ patient.surname }} {{ patient.name }}</h3>
+                        <div>
+                            <a href="{{ path('app_patient_edit', {'id': patient.id}) }}" class="btn btn-warning btn-sm">
+                                <i class="bi bi-pencil"></i> Bearbeiten
+                            </a>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        {# Show flash messages #}
+                        {% for label, messages in app.flashes %}
+                            {% for message in messages %}
+                                <div class="alert alert-{{ label }} alert-dismissible fade show" role="alert">
+                                    {{ message }}
+                                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                                </div>
+                            {% endfor %}
+                        {% endfor %}
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <h5 class="border-bottom pb-2 mb-3">Persönliche Daten</h5>
+
+                                <dl class="row">
+                                    <dt class="col-sm-4">Vorname:</dt>
+                                    <dd class="col-sm-8">{{ patient.surname }}</dd>
+
+                                    <dt class="col-sm-4">Nachname:</dt>
+                                    <dd class="col-sm-8">{{ patient.name }}</dd>
+
+                                    <dt class="col-sm-4">Geburtsdatum:</dt>
+                                    <dd class="col-sm-8">{{ patient.dateOfBirth }}</dd>
+                                </dl>
+
+                                <h5 class="border-bottom pb-2 mb-3 mt-4">Kontaktdaten</h5>
+
+                                <dl class="row">
+                                    <dt class="col-sm-4">Straße:</dt>
+                                    <dd class="col-sm-8">{{ patient.street }} {{ patient.streetNumber }}</dd>
+
+                                    <dt class="col-sm-4">PLZ / Ort:</dt>
+                                    <dd class="col-sm-8">{{ patient.zipcode }} {{ patient.city }}</dd>
+
+                                    <dt class="col-sm-4">Telefon:</dt>
+                                    <dd class="col-sm-8">{{ patient.telephone }}</dd>
+
+                                    <dt class="col-sm-4">E-Mail:</dt>
+                                    <dd class="col-sm-8">
+                                        <a href="mailto:{{ patient.email }}" style="text-decoration: none">{{ patient.email }}</a>
+                                    </dd>
+                                </dl>
+                            </div>
+
+                            <div class="col-md-6">
+                                <h5 class="border-bottom pb-2 mb-3">Versicherungsdaten</h5>
+
+                                <dl class="row">
+                                    <dt class="col-sm-5">Krankenkasse:</dt>
+                                    <dd class="col-sm-7">{{ patient.healthInsurance.name }}</dd>
+
+                                    <dt class="col-sm-5">Versicherungsnummer:</dt>
+                                    <dd class="col-sm-7">{{ patient.insuranceNumber }}</dd>
+                                </dl>
+
+                                <h5 class="border-bottom pb-2 mb-3 mt-4">Termine</h5>
+
+                                {% if patient.appointments|length > 0 %}
+                                    <p class="text-muted mb-2">Anzahl Termine: {{ patient.appointments|length }}</p>
+                                    <ul class="list-group list-group-flush">
+                                        {% for appointment in patient.appointments|slice(0, 5) %}
+                                            <li class="list-group-item px-0">
+                                                <small class="text-muted">{{ appointment.start|date('d.m.Y H:i') }} Uhr</small><br>
+                                                <strong>{{ appointment.title }}</strong>
+                                                <span class="badge bg-secondary">{{ appointment.status }}</span>
+                                            </li>
+                                        {% endfor %}
+                                    </ul>
+                                    {% if patient.appointments|length > 5 %}
+                                        <p class="text-muted mt-2 mb-0">
+                                            <small>... und {{ patient.appointments|length - 5 }} weitere Termine</small>
+                                        </p>
+                                    {% endif %}
+                                {% else %}
+                                    <p class="text-muted">Keine Termine vorhanden.</p>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-between mt-4 pt-3 border-top">
+                            <a href="{{ path('patients_list') }}" class="btn btn-secondary">
+                                <i class="bi bi-arrow-left"></i> Zurück zur Liste
+                            </a>
+                            <div>
+                                <a href="{{ path('app_patient_edit', {'id': patient.id}) }}" class="btn btn-warning me-2">
+                                    <i class="bi bi-pencil"></i> Bearbeiten
+                                </a>
+                                <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#deleteModal">
+                                    <i class="bi bi-trash"></i> Löschen
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {# Delete Confirmation Modal #}
+    <div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="deleteModalLabel">Patient löschen?</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    Möchten Sie den Patienten <strong>{{ patient.surname }} {{ patient.name }}</strong> wirklich löschen?
+                    Diese Aktion kann nicht rückgängig gemacht werden.
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Abbrechen</button>
+                    <form method="post" action="{{ path('app_patient_delete', {'id': patient.id}) }}" style="display: inline;">
+                        <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ patient.id) }}">
+                        <button type="submit" class="btn btn-danger">Ja, löschen</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+

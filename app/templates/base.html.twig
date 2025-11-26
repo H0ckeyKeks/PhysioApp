@@ -48,7 +48,19 @@
                 {% endif %}
 
                 <a class="nav-link" href="#">Therapien</a>
-                <a class="nav-link" href="{{  path('patients_list') }}">Patienten</a>
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" id="navbarDropdownPatienten" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="bi bi-people"></i> Patienten
+                    </a>
+                    <ul class="dropdown-menu" aria-labelledby="navbarDropdownPatienten">
+                        <li><a class="dropdown-item" href="{{ path('patients_list') }}">
+                                <i class="bi bi-list-ul"></i> Alle Patienten
+                            </a></li>
+                        <li><a class="dropdown-item" href="{{ path('patient_new') }}">
+                                <i class="bi bi-plus-circle"></i> Neuer Patient
+                            </a></li>
+                    </ul>
+                </li>
                 <a class="nav-link" href="{{ path('app_calendar') }}">Kalender</a>
                 <a class="nav-link" href="#">Abrechnung</a>
             </div>
