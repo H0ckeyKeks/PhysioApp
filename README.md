@@ -23,6 +23,15 @@ PhysioApp is a web application for managing physiotherapy appointments, patient 
   * Duplicate detection (nae + date of birth)
   * CSRF-protected delete operations
 
+* **Invoice Management**
+  * Complete billing system
+  * Automatic invoice number generation (format: RE-YYYY-NNN)
+  * AJAX-based prescription filtering by selected patient
+  * Amount calculation from prescription costs
+  * Status tracking (offen, gemahnt, bezahlt) with color-coded badges
+  * Invoice details with prescription information
+  * Status change workflow without modifying invoice data (GoBD-Compliance)
+
 * **Appointment Scheduling** - Interactive calendar with FullCalendar.js
 * **Therapist Management** - Appointment scheduling and availability tracking
 * **Room Management** - Treatment room booking and conflict prevention
@@ -49,6 +58,15 @@ PhysioApp is a web application for managing physiotherapy appointments, patient 
 * **Automatic Setup** - Practice assignment, password hashing
 * **Flash Messages** - User feedback for all actions
 
+### Invoice Features
+* **Dynamic Prescription Filtering** - AJAX-based filtering shows only prescriptions for selected patient
+* **Automatic Invoice Numbers** - Sequential numbering (RE-2025-001, RE-2025-002, etc.)
+* **Status Management** - Dropdown for status changes (offen → gemahnt → bezahlt)
+* **Color-Coded Status Badges** - Visual status indicators (orange/red/green)
+* **Prescription Integration** - Link invoices to prescriptions with automatic cost calculation
+* **Invoice Details View** - Complete overview with patient, prescription, and payment information
+* **Compliance-Friendly** - Invoices immutable after creation, only status changeable
+
 ### Development Status
 ⚠️ **Note:** The current calendar implementation is a **prototype** using FullCalendar.js.
 Depending on project timeline, this may be replaced with a modern frontend framework for better integration and maintainability.
@@ -59,9 +77,11 @@ Depending on project timeline, this may be replaced with a modern frontend frame
 - Calendar: FullCalendar.js (tattali/calendar-bundle)
 - Cache: Symfony TagAwareCache (Filesystem Adapter)
 - Forms: Symfony Form Component
+- AJAX: Fetch API for asynchronous communication
 
 **Potential Future Improvements:**
 - Replace FullCalendar.js with modern frontend framework (compatible with Vue.js)
+- PDF generation for invoices
 
 **Decision pending:**
 Framework and architecture choice will depend on project scope, timeline and specific feature requirements.
@@ -70,7 +90,7 @@ Framework and architecture choice will depend on project scope, timeline and spe
 
 * **Framework:** Symfony 7.3.6
 * **Database:** PostgreSQL/MySQL
-* **Frontend:** Bootstrap 5, Twig, FullCalendar.js
+* **Frontend:** Bootstrap 5, Twig, FullCalendar.js, Fetch API for AJAX requests
 * **Planned:** Vue.js integration (symfony/ux-vue)
 * **Assets:** Symfony AssetMapper, Webpack Encore (for Vue)
 * **Authentication:** Symfony Security with password hashing
@@ -244,6 +264,11 @@ Security configuration in `config/packages/security.yaml`:
 - Access control: Route-based role restrictions
 - Login: Form-based authentication
 
+### Invoice Settings
+Invoice behavior can be customized in `src/Controller/InvoiceController.php`:
+- Invoice number format (default: RE-YYYY-NNN)
+- Status options (offen, gemahnt, bezahlt)
+
 ### Custom Styling
 
 Calendar styling can be customized in `public/css/calendar-fix.css`
@@ -314,6 +339,11 @@ Key routes:
 - `/patients/{id}` - View patient details
 - `/patients/{id}/edit` - Edit patient
 - `/patients/{id}/delete` - Delete patient
+- `/invoice` - Invoice list
+- `/invoice/new` - Create new invoice
+- `/invoice/{id}` - View invoice details
+- `/invoice/{id}/status/{status}` - Change invoice status
+- `/invoice/prescriptions/{patientId}` - AJAX endpoint for prescription filtering
 
 
 ## User Roles & Permissions
