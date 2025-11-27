@@ -74,6 +74,12 @@ class Patient
     #[ORM\OneToMany(targetEntity: Appointment::class, mappedBy: 'patient')]
     private Collection $appointments;
 
+    /**
+     * @var Collection<int, Invoice>
+     */
+    #[ORM\OneToMany(targetEntity: Invoice::class, mappedBy: 'patient')]
+    private Collection $patient_invoice;
+
     public function __construct(HealthInsurance $healthInsurance, string $surname, string $name, string $dateOfBirth, string $street, string $streetNumber, string $zipcode, string $city, string $telephone, string $email, string $insuranceNumber)
     {
         $this->healthInsurance = $healthInsurance;
@@ -91,6 +97,7 @@ class Patient
         $this->treatments = new ArrayCollection();
         $this->prescriptions = new ArrayCollection();
         $this->appointments = new ArrayCollection();
+        $this->patient_invoice = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -329,6 +336,36 @@ class Patient
     public function removeAppointment(Appointment $appointment): static
     {
         $this->appointments->removeElement($appointment);
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, Invoice>
+     */
+    public function getPatientInvoice(): Collection
+    {
+        return $this->patient_invoice;
+    }
+
+    public function addPatientInvoice(Invoice $patientInvoice): static
+    {
+        if (!$this->patient_invoice->contains($patientInvoice)) {
+            $this->patient_invoice->add($patientInvoice);
+            $patientInvoice->setPatient($this);
+        }
+
+        return $this;
+    }
+
+    public function removePatientInvoice(Invoice $patientInvoice): static
+    {
+        if ($this->patient_invoice->removeElement($patientInvoice)) {
+            // set the owning side to null (unless already changed)
+            if ($patientInvoice->getPatient() === $this) {
+                $patientInvoice->setPatient(null);
+            }
+        }
+
         return $this;
     }
 }

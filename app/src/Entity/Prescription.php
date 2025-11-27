@@ -47,6 +47,12 @@ class Prescription
     #[ORM\Column(length: 255)]
     private string $status;
 
+    /**
+     * @var Collection<int, Invoice>
+     */
+    #[ORM\OneToMany(targetEntity: Invoice::class, mappedBy: 'prescription')]
+    private Collection $prescription_invoice;
+
     public function __construct(Patient $patient, string $type, string $diagnosis, string $prescribingPhysician, \DateTimeImmutable $date, int $numberOfTreatments, string $prescriptionCost, string $status)
     {
         $this->patient = $patient;
@@ -58,6 +64,7 @@ class Prescription
         $this->prescriptionCost = $prescriptionCost;
         $this->status = $status;
         $this->treatments = new ArrayCollection();
+        $this->prescription_invoice = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -187,6 +194,36 @@ class Prescription
     public function setStatus(string $status): static
     {
         $this->status = $status;
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, Invoice>
+     */
+    public function getPrescriptionInvoice(): Collection
+    {
+        return $this->prescription_invoice;
+    }
+
+    public function addPrescriptionInvoice(Invoice $prescriptionInvoice): static
+    {
+        if (!$this->prescription_invoice->contains($prescriptionInvoice)) {
+            $this->prescription_invoice->add($prescriptionInvoice);
+            $prescriptionInvoice->setPrescription($this);
+        }
+
+        return $this;
+    }
+
+    public function removePrescriptionInvoice(Invoice $prescriptionInvoice): static
+    {
+        if ($this->prescription_invoice->removeElement($prescriptionInvoice)) {
+            // set the owning side to null (unless already changed)
+            if ($prescriptionInvoice->getPrescription() === $this) {
+                $prescriptionInvoice->setPrescription(null);
+            }
+        }
 
         return $this;
     }

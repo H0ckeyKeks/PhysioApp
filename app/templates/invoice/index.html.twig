@@ -1,0 +1,67 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Rechnungsübersicht{% endblock %}
+
+{% block body %}
+<div class="row">
+    <!-- Sidebar -->
+    <nav class="col-md-2 d-none d-md-block bg-light border-end vh-100">
+        <div class="p-3">
+            <ul class="nav flex-column">
+                <li class="nav-item"><a class="nav-link active" href="{{ path('overview') }}">Terminübersicht</a></li>
+                <li class="nav-item"><a class="nav-link" href="{{  path('patients_list') }}">Patientenübersicht</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Hauptinhalt -->
+    <main class="col-md-10 p-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2>Übersicht</h2>
+            <a href="{{ path('app_invoice_new') }}" class="btn btn-primary">Neue Rechnung erstellen</a>
+        </div>
+
+        <h4>Rechnungen</h4>
+        <div class="table-responsive">
+            <table class="table table-bordered align-middle">
+                <thead class="table-light">
+                <tr>
+                    <th>Patient</th>
+                    <th>Rechnungsdatum</th>
+                    <th>Rechnungsnummer</th>
+                    <th>Rechnungsbetrag</th>
+                    <th>Status</th>
+                    <th>Aktionen</th>
+                </tr>
+                </thead>
+                <tbody>
+                {% for invoice in invoices %}
+                    <tr>
+                        <td>{{ invoice.patient.name }}, {{ invoice.patient.surname }}</td>
+                        <td>{{ invoice.invoiceDate|date('d.m.Y') }}</td>
+                        <td>{{ invoice.invoiceNumber }}</td>
+                        <td>{{ invoice.totalAmount }} €</td>
+                        <td>
+                            <span class="badge bg-{{
+                                invoice.status == 'bezahlt' ? 'success' :
+                                (invoice.status == 'gemahnt' ? 'danger' :
+                                (invoice.status == 'offen' ? 'warning' : 'secondary'))
+                                }}">
+                                    {{ invoice.status|upper }}
+                            </span>
+                        </td>
+                        <td>
+                            <a href="{{ path('app_invoice_show', {id: invoice.id}) }}" class="btn btn-sm btn-info">
+                                <i class="bi bi-eye"></i>
+                            </a>
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="6" class="text-center text-muted">Keine Rechnungen vorhanden</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </main>
+</div>
+{% endblock %}
