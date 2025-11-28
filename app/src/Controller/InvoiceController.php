@@ -3,7 +3,6 @@
 namespace App\Controller;
 
 use App\Entity\Invoice;
-use App\Entity\Patient;
 use App\Entity\Prescription;
 use App\Form\InvoiceType;
 use Doctrine\ORM\EntityManagerInterface;
@@ -11,11 +10,13 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 
 final class InvoiceController extends AbstractController
 {
     #[Route('/invoice', name: 'app_invoice')]
+    #[IsGranted("ROLE_USER")]
     public function index(EntityManagerInterface $entityManager): Response
     {
         $invoices = $entityManager->getRepository(Invoice::class)->findAll();

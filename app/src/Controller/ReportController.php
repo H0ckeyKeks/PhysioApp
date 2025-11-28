@@ -3,10 +3,8 @@
 namespace App\Controller;
 
 use App\Entity\Patient;
-use App\Entity\Prescription;
 use App\Entity\TherapyReport;
 use App\Form\ReportType;
-use App\Repository\PrescriptionRepository;
 use App\Repository\TherapyReportRepository;
 use App\Repository\TreatmentRepository;
 use Doctrine\ORM\EntityManagerInterface;
@@ -15,8 +13,10 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 #[Route('/report')]
+#[IsGranted("ROLE_USER")]
 final class ReportController extends AbstractController
 {
     #[Route('', name: 'app_report_index', methods: ['GET'])]
