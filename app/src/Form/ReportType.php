@@ -36,8 +36,9 @@ class ReportType extends AbstractType
                 'mapped' => false,
                 'data' => $report ? $report->getPatient() : null,
                 'required' => true,
-            ])
-            ->add('treatment', EntityType::class, [
+            ]);
+        if (!$report){
+            $builder->add('treatment', EntityType::class, [
                 'class' => Treatment::class,
                 'choice_label' => function (Treatment $treatment) {
                     $label = 'Behandlung vom ' . $treatment->getDate()->format('d.m.Y');
@@ -54,11 +55,15 @@ class ReportType extends AbstractType
                     'class' => 'form-select',
                     'id' => 'report_treatment'
                 ],
-                'choices' => [],
+                // In edit mode: only current treatment as choice
+                // in new mode: all treatments (filled via AJAX)
+                'choices' => $report ? [$report->getTreatment()] : [],
                 'data' => $report ? $report->getTreatment() : null,
-                'required' => true,
-            ])
-            ->add('text', TextareaType::class, [
+                'required' => $report ? false : true // in edit: optional, in new: required
+            ]);
+        }
+
+            $builder->add('text', TextareaType::class, [
                 'label' => 'Berichtstext',
                 'attr' => [
                     'class' => 'form-control',

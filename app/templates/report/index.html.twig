@@ -65,7 +65,7 @@
                             <strong>{{ report.patient.name }} {{ report.patient.surname }}</strong>
                         </td>
                         <td>{{ report.patient.dateOfBirth }}</td>
-                        <td>{{ report.treatment.prescription.issueDate|date('d.m.Y') }}</td>
+                        <td>{{ report.treatment.prescription.Date|date('d.m.Y') }}</td>
                         <td>
                             {% if report.treatment.type %}
                                 <span class="badge bg-secondary">{{ report.treatment.type }}</span>

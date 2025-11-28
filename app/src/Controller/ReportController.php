@@ -125,28 +125,11 @@ final class ReportController extends AbstractController
         ]);
         $form->handleRequest($request);
 
-        if ($form->isSubmitted()) {
-            dump('Form submitted!');
-
-            // ✅ Debug 2: Was sind die Daten?
-            dump('Treatment:', $form->get('treatment')->getData());
-            dump('Text:', $form->get('text')->getData());
-
-            // ✅ Debug 3: Ist es valide?
-            dump('Is valid?', $form->isValid());
-
-            // ✅ Debug 4: Wenn nicht valide, zeige Fehler
-            if (!$form->isValid()) {
-                dump('Errors:', $form->getErrors(true, true));
-                dd('STOP - Form not valid!');
-            }
-
+        if ($form->isSubmitted() && $form->isValid()) {
             // Retrieve data from form (manually)
-            $treatment = $form->get('treatment')->getData();
             $text = $form->get('text')->getData();
 
             // Update report manually
-            $report->setTreatment($treatment);
             $report->setText($text);
 
             $entityManager->flush();
