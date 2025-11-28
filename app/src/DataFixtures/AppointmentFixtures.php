@@ -117,6 +117,63 @@ class AppointmentFixtures extends Fixture implements DependentFixtureInterface
                 'end' => '2025-11-21 15:45',
                 'status' => 'bestätigt'
             ],
+
+            [
+                'title' => 'Krankengymnastik',
+                'description' => 'Hüftgelenk-Mobilisation',
+                'start' => '2025-12-01 09:00',
+                'end' => '2025-12-01 09:30',
+                'status' => 'geplant'
+            ],
+            [
+                'title' => 'Manuelle Therapie',
+                'description' => 'Wirbelsäulenbehandlung',
+                'start' => '2025-12-01 14:00',
+                'end' => '2025-12-01 14:30',
+                'status' => 'bestätigt'
+            ],
+            [
+                'title' => 'Massage',
+                'description' => 'Ganzkörpermassage',
+                'start' => '2025-12-02 10:00',
+                'end' => '2025-12-02 10:45',
+                'status' => 'verschoben'
+            ],
+            [
+                'title' => 'Lymphdrainage',
+                'description' => 'Beinödem-Behandlung',
+                'start' => '2025-12-02 10:00',
+                'end' => '2025-12-02 11:00',
+                'status' => 'geplant'
+            ],
+            [
+                'title' => 'Wärmetherapie',
+                'description' => 'Fango-Packung bei Muskelverspannungen',
+                'start' => '2025-12-03 08:30',
+                'end' => '2025-12-03 09:00',
+                'status' => 'durchgeführt'
+            ],
+            [
+                'title' => 'Krankengymnastik am Gerät',
+                'description' => 'Krafttraining Oberschenkel',
+                'start' => '2025-12-03 15:00',
+                'end' => '2025-12-03 15:30',
+                'status' => 'abgerechnet'
+            ],
+            [
+                'title' => 'Elektrotherapie',
+                'description' => 'TENS-Behandlung Lendenwirbelsäule',
+                'start' => '2025-12-04 11:00',
+                'end' => '2025-12-04 11:20',
+                'status' => 'bestätigt'
+            ],
+            [
+                'title' => 'Abschlussgespräch',
+                'description' => 'Therapieverlauf besprechen',
+                'start' => '2025-12-04 16:00',
+                'end' => '2025-12-04 16:30',
+                'status' => 'geplant'
+            ],
         ];
 
         foreach ($appointmentData as $data) {

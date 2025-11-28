@@ -3,6 +3,10 @@ document.addEventListener('DOMContentLoaded', function() {
     const prescriptionSelect = document.querySelector('#invoice_prescription');
     const totalAmountInput = document.querySelector('#invoice_totalAmount');
 
+    if (!patientSelect || !prescriptionSelect || !totalAmountInput) {
+        return;
+    }
+
     // On change of patient
     patientSelect.addEventListener('change', function() {
         const patientId = this.value;

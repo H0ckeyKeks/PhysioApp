@@ -8,21 +8,33 @@ use App\Entity\Room;
 use App\Entity\Prescription;
 use App\Entity\Signature;
 use Doctrine\Bundle\FixturesBundle\Fixture;
+use Doctrine\Common\DataFixtures\DependentFixtureInterface;
 use Doctrine\Persistence\ObjectManager;
 
-class TreatmentFixtures extends Fixture
+class TreatmentFixtures extends Fixture implements DependentFixtureInterface
 {
     public function load(ObjectManager $manager): void
     {
-        // Retrieve data vom database
-        $patients = $manager->getRepository(Patient::class)->findAll();
-        $rooms = $manager->getRepository(Room::class)->findAll();
-        $prescriptions = $manager->getRepository(Prescription::class)->findAll();
+        $patients = [
+            $this->getReference(PatientFixtures::PATIENT_REFERENCE_PREFIX . '0', Patient::class),
+            $this->getReference(PatientFixtures::PATIENT_REFERENCE_PREFIX . '1', Patient::class),
+            $this->getReference(PatientFixtures::PATIENT_REFERENCE_PREFIX . '2', Patient::class),
+            $this->getReference(PatientFixtures::PATIENT_REFERENCE_PREFIX . '3', Patient::class),
+        ];
 
-        if (empty($patients) || empty($rooms) || empty($prescriptions)) {
-            echo "⚠️  Fehler: Nicht genug Daten vorhanden!\n";
-            return;
-        }
+        $rooms = [
+            $this->getReference(RoomFixtures::ROOM_1_REFERENCE, Room::class),
+            $this->getReference(RoomFixtures::ROOM_2_REFERENCE, Room::class),
+            $this->getReference(RoomFixtures::ROOM_3_REFERENCE, Room::class),
+            $this->getReference(RoomFixtures::ROOM_4_REFERENCE, Room::class),
+        ];
+
+        $prescriptions = [
+            $this->getReference(PrescriptionFixtures::PRESCRIPTION_PHYSICAL_REFERENCE, Prescription::class),
+            $this->getReference(PrescriptionFixtures::PRESCRIPTION_MANUAL_REFERENCE, Prescription::class),
+            $this->getReference(PrescriptionFixtures::PRESCRIPTION_LYMPH_REFERENCE, Prescription::class),
+            $this->getReference(PrescriptionFixtures::PRESCRIPTION_ELECTRO_REFERENCE, Prescription::class),
+        ];
 
         // types of treatments
         $treatmentTypes = [
@@ -38,7 +50,7 @@ class TreatmentFixtures extends Fixture
         $places = ['Praxis', 'Hausbesuch'];
         $signatureTypes = ['digital', 'analog'];
 
-        // Create 10 Treatments
+        // Create 20 Treatments
         for ($i = 0; $i < 20; $i++) {
             // Create signature object
             $signature = new \ReflectionClass(Signature::class)->newInstanceWithoutConstructor();
@@ -91,11 +103,22 @@ class TreatmentFixtures extends Fixture
             $treatmentProperty->setAccessible(true);
             $treatmentProperty->setValue($signature, $treatment);
 
-
             $manager->persist($signature);
             $manager->persist($treatment);
+
+            echo "✅ Treatment {$i} erstellt\n";
         }
 
         $manager->flush();
+        echo "✅ Alle 20 Treatments erfolgreich geladen!\n";
+    }
+
+    public function getDependencies(): array
+    {
+        return [
+            PatientFixtures::class,
+            PrescriptionFixtures::class,
+            RoomFixtures::class,
+        ];
     }
 }

@@ -1,14 +1,15 @@
 function initCalendar() {
-    if (typeof FullCalendar === 'undefined') {
-        console.log('FullCalendar noch nicht geladen, warte...');
-        setTimeout(initCalendar, 100);
-        return;
-    }
-
+    // Prüfung INNERHALB der Funktion!
     const calendarEl = document.getElementById('calendar-holder');
 
     if (!calendarEl) {
-        console.error('calendar-holder nicht gefunden!');
+        // Nicht auf der Kalender-Seite - einfach beenden
+        return;
+    }
+
+    if (typeof FullCalendar === 'undefined') {
+        console.log('FullCalendar noch nicht geladen, warte...');
+        setTimeout(initCalendar, 100);
         return;
     }
 
@@ -106,7 +107,6 @@ function initCalendar() {
         slotDuration: '00:15:00',
     });
 
-
     calendar.render();
     console.log('Kalender erfolgreich gerendert!');
 
@@ -136,7 +136,6 @@ function initCalendar() {
         console.log('Alle Labels zentriert!');
     }, 100);
 }
-
 
 if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', initCalendar);

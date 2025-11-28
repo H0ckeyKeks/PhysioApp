@@ -10,6 +10,7 @@ import { registerVueControllerComponents } from '@symfony/ux-vue';
 import './styles/app.css';
 import './javascript/calendar.js';
 import './javascript/invoice.js';
+import './javascript/report.js';
 
 console.log('This log comes from assets/app.js - welcome to AssetMapper! 🎉');
 

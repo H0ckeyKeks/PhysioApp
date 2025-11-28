@@ -82,4 +82,9 @@ class TherapyReport
         $this->createdBy = $createdBy;
         return $this;
     }
+
+    public function getPatient(): Patient
+    {
+        return $this->treatment->getPrescription()->getPatient();
+    }
 }
