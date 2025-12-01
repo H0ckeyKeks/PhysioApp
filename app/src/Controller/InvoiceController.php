@@ -5,12 +5,14 @@ namespace App\Controller;
 use App\Entity\Invoice;
 use App\Entity\Prescription;
 use App\Form\InvoiceType;
+use App\Repository\PracticeRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Knp\Snappy\Pdf;
 
 
 final class InvoiceController extends AbstractController
@@ -102,6 +104,7 @@ final class InvoiceController extends AbstractController
     }
 
 
+    // ========== Generate invoice number ==========
     private function generateInvoiceNumber(EntityManagerInterface $entityManager): string
     {
         // Get last invoice
@@ -126,5 +129,51 @@ final class InvoiceController extends AbstractController
 
         // Formatting
         return sprintf("RE-%s-%03d", $year, $newNumber);
+    }
+
+    // ========== Create pdf ==========
+    #[Route('/invoice/{id}/pdf', name: 'app_invoice_pdf', methods: ['GET'])]
+    #[IsGranted("ROLE_USER")]
+    public function pdf(Invoice $invoice, Pdf $knpSnappyPdf, PracticeRepository $practiceRepository): Response
+    {
+        $practice = $practiceRepository->findOneBy([]);
+
+        if(!$practice){
+            throw $this->createNotFoundException('Praxisdaten nicht gefunden');
+        }
+
+        if(!$invoice){
+            throw $this->createNotFoundException('Rechnung nicht gefunden');
+        }
+
+        // Render html from template
+        $html = $this->renderView('invoice/pdf.html.twig', [
+            'invoice' => $invoice,
+            'practice' =>$practice,
+        ]);
+
+        // Render footer
+        $footerHtml = $this->renderView('invoice/pdf_footer.html.twig', [
+            'practice' => $practice,
+        ]);
+
+
+        // Generate pdf
+       $pdfContent = $knpSnappyPdf->getOutputFromHtml($html, [
+           'encoding' => 'UTF-8',
+           'margin-top' => 10,
+           'margin-right' => 10,
+           'margin-bottom' => 25,
+           'margin-left' => 10,
+           'footer-html' => $footerHtml,
+           'footer-spacing' => 5,
+           'footer-line' => true,       // Line above footer
+       ]);
+
+        // Return pdf
+        return new Response($pdfContent, 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'inline; filename="rechnung-' . $invoice->getInvoiceNumber() . '.pdf"',
+        ]);
     }
 }

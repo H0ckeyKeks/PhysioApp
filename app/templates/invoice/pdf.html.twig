@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
+    <style>
+        @page {
+            margin: 2cm 2cm 4cm 2cm;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            font-size: 14pt;
+            color: #000;
+            line-height: 1.5;
+        }
+
+        .company-info {
+            font-size: 15pt;
+            color: #000;
+            margin-bottom: 100px;
+            text-align: center;
+        }
+
+        .recipient {
+            font-size: 15pt;
+            color: #000;
+            margin-bottom: 100px;
+        }
+
+        .header {
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #000;
+        }
+
+        .header h1 {
+            font-size: 20pt;
+            margin: 0 0 5px 0;
+            color: #000;
+        }
+
+        .header .date {
+            font-size: 14pt;
+            color: #000;
+        }
+
+        .section {
+            margin-bottom: 20px;
+        }
+
+        .section-title {
+            font-size: 14pt;
+            font-weight: bold;
+            margin-bottom: 10px;
+            padding-bottom: 5px;
+            border-bottom: 1px solid #000;
+            color: #000;
+        }
+
+
+        table.layout-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+        }
+
+        table.layout-table td {
+            width: 50%;
+            vertical-align: top;
+            padding-right: 15px;
+        }
+
+
+        table.info-table {
+            width: 100%;
+            border-collapse: collapse;
+            table-layout: fixed;
+        }
+
+        table.info-table td {
+            padding: 5px 10px 5px 0;
+            vertical-align: top;
+        }
+
+        table.info-table td.label {
+            font-weight: bold;
+            width: 250px;
+            color: #000;
+        }
+
+        table.info-table td.value {
+            color: #000;
+        }
+
+        .notes-box {
+            background-color: #f5f5f5;
+            border: 1px solid #ccc;
+            padding: 10px;
+            color: #000;
+        }
+
+        .total-box {
+            background-color: #f5f5f5;
+            padding: 15px;
+            margin: 20px 0;
+            border-left: 4px solid #000;
+        }
+
+        .total-label {
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: #000;
+        }
+
+        .total-amount {
+            font-size: 18pt;
+            font-weight: bold;
+            color: #000;
+        }
+    </style>
+</head>
+<body>
+{# Practice information #}
+<div class="company-info">
+    <strong>{{ practice.name }}</strong><br>
+    {{ practice.street }} {{ practice.streetNumber }}<br>
+    {{ practice.zipcode }} {{ practice.city }}
+</div>
+
+{# Recipient information #}
+<div class="recipient">
+    <strong>{{ invoice.patient.healthInsurance.name }}</strong><br>
+    {{ invoice.patient.healthInsurance.street }} {{ invoice.patient.healthInsurance.streetNumber }}<br>
+    {{ invoice.patient.healthInsurance.zipcode }} {{ invoice.patient.healthInsurance.city }}
+</div>
+
+{# Invoice header #}
+<div class="header">
+    <h1>Rechnung {{ invoice.invoiceNumber }}</h1>
+    <div class="date">vom {{ invoice.invoiceDate|date('d.m.Y') }}</div>
+</div>
+
+{# Two columns - using TABLE layout #}
+<table class="layout-table">
+    <tr>
+        <td>
+            <div class="section-title">Rechnungsinformationen</div>
+            <table class="info-table">
+                <tr>
+                    <td class="label">Rechnungsdatum:</td>
+                    <td class="value">{{ invoice.invoiceDate|date('d.m.Y') }}</td>
+                </tr>
+                <tr>
+                    <td class="label">Gesamtbetrag:</td>
+                    <td class="value">{{ invoice.totalAmount|number_format(2, ',', '.') }} €</td>
+                </tr>
+                <tr>
+                    <td class="label">Status:</td>
+                    <td class="value">{{ invoice.status }}</td>
+                </tr>
+            </table>
+        </td>
+        <td>
+            <div class="section-title">Beteiligte</div>
+            <table class="info-table">
+                <tr>
+                    <td class="label">Patient:</td>
+                    <td class="value">{{ invoice.patient.name }} {{ invoice.patient.surname }}</td>
+                </tr>
+                <tr>
+                    <td class="label">Krankenkasse:</td>
+                    <td class="value">{{ invoice.patient.healthInsurance.name }}</td>
+                </tr>
+                <tr>
+                    <td class="label">Verordnender Arzt:</td>
+                    <td class="value">{{ invoice.prescription.prescribingPhysician }}</td>
+                </tr>
+            </table>
+        </td>
+    </tr>
+</table>
+
+{# Prescription details - using TABLE #}
+<div class="section">
+    <div class="section-title">Verordnungsdetails</div>
+    <table class="info-table">
+        <tr>
+            <td class="label">Verordnungstyp:</td>
+            <td class="value">{{ invoice.prescription.type }}</td>
+        </tr>
+        <tr>
+            <td class="label">Diagnose:</td>
+            <td class="value">{{ invoice.prescription.diagnosis }}</td>
+        </tr>
+        <tr>
+            <td class="label">Verordnungsdatum:</td>
+            <td class="value">{{ invoice.prescription.date|date('d.m.Y') }}</td>
+        </tr>
+        <tr>
+            <td class="label">Anzahl Behandlungen:</td>
+            <td class="value">{{ invoice.prescription.numberOfTreatments }}x</td>
+        </tr>
+        <tr>
+            <td class="label">Verordnungskosten:</td>
+            <td class="value">{{ invoice.prescription.prescriptionCost|number_format(2, ',', '.') }} €</td>
+        </tr>
+    </table>
+</div>
+
+{# Notes #}
+{% if invoice.notes %}
+    <div class="section">
+        <div class="section-title">Notizen</div>
+        <div class="notes-box">
+            {{ invoice.notes }}
+        </div>
+    </div>
+{% endif %}
+
+{# Grand total #}
+<div class="total-box">
+    <div class="total-label">Zu zahlender Gesamtbetrag:</div>
+    <div class="total-amount">{{ invoice.totalAmount|number_format(2, ',', '.') }} €</div>
+</div>
+
+</body>
+</html>

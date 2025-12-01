@@ -32,7 +32,19 @@ PhysioApp is a web application for managing physiotherapy appointments, patient 
   * Invoice details with prescription information
   * Status change workflow without modifying invoice data (GoBD-Compliance)
 
-* **Appointment Scheduling** - Interactive calendar with FullCalendar.js
+* **Therapy Report Management**
+  * Comprehensive therapy documentation
+  * AJAX-based patient and treatment selection
+  * Documentation (treatment process, goals, findings)
+  * Therapist notes and recommendations
+
+* **Appointment Scheduling**
+  * Interactive calendar with FullCalendar.js
+  * Therapist assignment
+  * Room booking
+  * Treatment type selection
+  * Conflict detection
+  * 
 * **Therapist Management** - Appointment scheduling and availability tracking
 * **Room Management** - Treatment room booking and conflict prevention
 * **Treatment Types** - Configurable therapy services (Kinesiotaping, Fango, etc.)
@@ -66,6 +78,20 @@ PhysioApp is a web application for managing physiotherapy appointments, patient 
 * **Prescription Integration** - Link invoices to prescriptions with automatic cost calculation
 * **Invoice Details View** - Complete overview with patient, prescription, and payment information
 * **Compliance-Friendly** - Invoices immutable after creation, only status changeable
+* **PDF Generation** - Professional, printable invoices with:
+  * Practice header with contact information
+  * Recipient address
+  * Patient and insurance details
+  * Prescription details (diagnosis, treatment type, costs)
+  * Notes section
+  * Total amount highlighted
+  * Automatic footer on every page
+  * wkhtmltopdf rendering
+
+### Therapy Report Features
+* **Patient Selection** - AJAX-based patient dropdown
+* **Treatment Selection** - dynamic filtering of treatment by selected patient
+* **CRUD-Operations* - Create, view, edit, delete therapy reports
 
 ### Development Status
 ⚠️ **Note:** The current calendar implementation is a **prototype** using FullCalendar.js.
@@ -81,7 +107,8 @@ Depending on project timeline, this may be replaced with a modern frontend frame
 
 **Potential Future Improvements:**
 - Replace FullCalendar.js with modern frontend framework (compatible with Vue.js)
-- PDF generation for invoices
+- PDF generation for therapy reports
+- When creating appointments, check whether the maximum number of appointments per prescription has been exceeded / reached
 
 **Decision pending:**
 Framework and architecture choice will depend on project scope, timeline and specific feature requirements.
@@ -120,24 +147,47 @@ Framework and architecture choice will depend on project scope, timeline and spe
 ```
 This will automatically install all required bundles (see Dependencies section below)
 
-3. **Install JavaScript dependencies:**
+3. **Install wkhtmltopdf:**
+* Ubuntu/Debian:
+```bash
+  sudo apt-get update
+  sudo apt-get install wkhtmltopdf
+```
+* macOS:
+```bash
+  brew install wkhtmltopdf 
+```
+*Windows:
+- Download from: https://wkhtmltopdf.org/downloads.html
+- Install to `C:\Program Files\wkhtmltopdf`
+
+4. **Configure wkhtmltopdf path:
+* Edit `config/packages/knp_snappy.yaml`:
+* ```yaml
+  knp_snappy:
+    pdf:
+        enabled: true
+        binary: 'wkhtmltopdf' # or full path 'C:/Program Files/wkhtmltopdf/bin/wkhtmltopdf.exe'
+* ```
+
+5. **Install JavaScript dependencies:**
 ```bash
    npm install
 ```
 
-4. **Configure environment:**
+6. **Configure environment:**
 ```bash
    cp .env .env.local
    # Edit .env.local with your database credentials
 ```
 
-5. **Create database and run migrations:**
+7. **Create database and run migrations:**
 ```bash
    php bin/console doctrine:database:create
    php bin/console doctrine:migrations:migrate
 ```
 
-6. **Load fixtures (optional - for development):**
+8. **Load fixtures (optional - for development):**
 ```bash
    php bin/console doctrine:fixtures:load
 ```
@@ -146,26 +196,26 @@ This will automatically install all required bundles (see Dependencies section b
 - Therapists: T. Hoffmann / 123456789 (and 3 more)
 - Assistants: P. Meyer / password123 (and 3 more)
 
-7. **Compile assets:**
+9. **Compile assets:**
 ```bash
    npm run dev
    # or for watching changes:
    npm run watch
 ```
 
-8. **Clear cache:**
+10. **Clear cache:**
 ```bash
    php bin/console cache:clear
 ```
 
-9. **Start development server:**
+11. **Start development server:**
 ```bash
    symfony serve
    # or
    php -S localhost:8000 -t public
 ```
 
-10. **Access the application:**
+12. **Access the application:**
     Open `http://localhost:8000` in your browser
 
 ## Dependencies
@@ -183,6 +233,7 @@ This project uses the following key Symfony bundles (automatically installed via
 * **symfony/cache** - Performance optimization with tagged cache
 * **symfony/validator** - Form validation
 * **symfony/password-hasher** - Secure password hashing
+* **knplabs/knp-snappy-bundle** - PDF generation (requires wkhtmltopdf)
 
 ### JavaScript Dependencies (npm)
 * **@symfony/webpack-encore** - Asset bundler
@@ -269,6 +320,12 @@ Invoice behavior can be customized in `src/Controller/InvoiceController.php`:
 - Invoice number format (default: RE-YYYY-NNN)
 - Status options (offen, gemahnt, bezahlt)
 
+### PDF Generation Settings
+PDF configuration in `config/packages/knp_snappy.yaml`:
+- Binary path configuration
+- Page margins and formatting
+- Footer options (automatic, HTML based)
+
 ### Custom Styling
 
 Calendar styling can be customized in `public/css/calendar-fix.css`
@@ -344,6 +401,11 @@ Key routes:
 - `/invoice/{id}` - View invoice details
 - `/invoice/{id}/status/{status}` - Change invoice status
 - `/invoice/prescriptions/{patientId}` - AJAX endpoint for prescription filtering
+- `/report` - Therapy report list
+- `/report/new` - Create new therapy report
+- `/report/{id}` - View therapy report details
+- `/report/{id}/edit` - Edit therapy report
+- `/report/treatments/{patientId}` - AJAX endpoint for treatment filtering
 
 
 ## User Roles & Permissions
@@ -352,14 +414,17 @@ Key routes:
 - Full system access
 - User management (create, edit, delete)
 - All appointment and patient operations
+- Invoice and report management
 
 ### ROLE_THERAPIST
 - View and manage own appointments
 - Limited calendar access
+- Invoice and report management
 
 ### ROLE_ASSISTANT
 - Appointment scheduling
 - Calendar view access and managing appointments
+- Invoice management
 
 ### Security Features
 - **Password Policy:** Minimum 14 characters
@@ -421,6 +486,16 @@ The current calendar uses FullCalendar.js via tattali/calendar-bundle. Known lim
 
 These limitations may be addressed by replacing the bundle with a modern frontend framework in future iterations.
 
+### PDF Generation
+**Implementation:** Uses wkhtmltopdf via KnpSnappy Bundle for PDF rendering
+- modern CSS features (Flexbox, Grid) have limited support
+- Table-based layouts recommended for reliability
+- requires wkhtmltopdf binary installation
+
+**Alternative considered:**
+dompdf was initially considered but replaced due to better CSS support and rendering quality in wkhtmltopdf.
+
+
 ### Password Reset
 **Intentional Design Decision:** No self-service password reset implemented.
 
@@ -446,3 +521,15 @@ These limitations may be addressed by replacing the bundle with a modern fronten
 **Trade-offs:**
 - More controller code compared to Symfony form binding
 - Manual data conversion needed (for example: DateTime to string for dateofBirth)
+
+
+### AJAX Implementation
+Dynamic form updates use Fetch API for:
+- Prescription filtering by patient in invoice creation
+- Treatment filtering by patient in report creation
+
+This approach provides a smooth user experience without page reloads
+
+
+## Contributing
+This is an educational project for vocational training (Ausbildung zum Fachinformatiker für Anwendungsentwicklung).
