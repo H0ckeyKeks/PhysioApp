@@ -91,7 +91,14 @@ PhysioApp is a web application for managing physiotherapy appointments, patient 
 ### Therapy Report Features
 * **Patient Selection** - AJAX-based patient dropdown
 * **Treatment Selection** - dynamic filtering of treatment by selected patient
-* **CRUD-Operations* - Create, view, edit, delete therapy reports
+* **CRUD-Operations** - Create, view, edit, delete therapy reports
+* **PDF Generation** - Professional, printable therapy reports with:
+* Practice header with contact information
+* Patient details
+* Treatment and Prescription details (type, prescription date, prescription type)
+* Report section
+* Automatic footer on every page
+* wkhtmltopdf rendering
 
 ### Development Status
 ⚠️ **Note:** The current calendar implementation is a **prototype** using FullCalendar.js.
@@ -401,11 +408,13 @@ Key routes:
 - `/invoice/{id}` - View invoice details
 - `/invoice/{id}/status/{status}` - Change invoice status
 - `/invoice/prescriptions/{patientId}` - AJAX endpoint for prescription filtering
+- `/invoice/{id}/pdf` - Create and print PDF version of invoices
 - `/report` - Therapy report list
 - `/report/new` - Create new therapy report
 - `/report/{id}` - View therapy report details
 - `/report/{id}/edit` - Edit therapy report
 - `/report/treatments/{patientId}` - AJAX endpoint for treatment filtering
+- `/report/{id}/pdf` - Create and print PDF version of therapy reports
 
 
 ## User Roles & Permissions

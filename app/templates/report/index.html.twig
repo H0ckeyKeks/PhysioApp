@@ -86,6 +86,10 @@
                                title="Bearbeiten">
                                 <i class="bi bi-pencil"></i>
                             </a>
+                            <a href="{{ path('app_report_pdf', {id: report.id}) }}"
+                               class="btn btn-sm btn-outline-primary me-1" target="blank">
+                                <i class="bi bi-printer"></i>
+                            </a>
                             <button type="button"
                                     class="btn btn-sm btn-outline-danger"
                                     data-bs-toggle="modal"

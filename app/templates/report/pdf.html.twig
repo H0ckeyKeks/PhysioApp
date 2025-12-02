@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="Content-Type" content="text/html; charsetz=utf-8"/>
+    <style>
+        /* Create space for footer */
+        @page {
+            margin: 2cm 2cm 4cm 2cm;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            font-size: 14pt;
+            color: #000;
+            line-height: 1.5;
+        }
+
+        .company-info {
+            font-size: 15pt;
+            color: #000;
+            margin-bottom: 100px;
+            text-align: center;
+        }
+
+        .header {
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #000;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 20pt;
+            margin: 0 0 5px 0;
+            color: #000;
+        }
+
+        .header .date {
+            font-size: 14pt;
+            color: #000;
+        }
+
+        .section {
+            margin-bottom: 20px;
+        }
+
+        .section-title {
+            font-size: 14pt;
+            font-weight: bold;
+            margin-bottom: 10px;
+            padding-bottom: 5px;
+            border-bottom: 1px solid #000;
+            color: #000;
+        }
+
+
+        table.layout-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+        }
+
+        table.layout-table td {
+            width: 50%;
+            vertical-align: top;
+            padding-right: 15px;
+        }
+
+
+        table.info-table {
+            width: 100%;
+            border-collapse: collapse;
+            table-layout: fixed;
+        }
+
+        table.info-table td {
+            padding: 5px 10px 5px 0;
+            vertical-align: top;
+        }
+
+        table.info-table td.label {
+            font-weight: bold;
+            width: 150px;
+            color: #000;
+        }
+
+        table.info-table td.label2 {
+            font-weight: bold;
+            width: 200px;
+            color: #000;
+        }
+
+        table.info-table td.value {
+            color: #000;
+        }
+
+        .notes-box {
+            background-color: #f5f5f5;
+            border: 1px solid #ccc;
+            padding: 10px;
+            color: #000;
+        }
+    </style>
+</head>
+<body>
+    {# Practice information #}
+    <div class="company-info">
+        <strong>{{ practice.name }}</strong><br>
+        {{ practice.street }} {{ practice.streetNumber }}<br>
+        {{ practice.zipcode }} {{ practice.city }}
+    </div>
+
+    {# Report header #}
+    <div class="header">
+        <h1>Therapiebericht</h1>
+        <div class="date">vom {{ report.createdAt|date('d.m.Y') }}</div>
+        <div class="creator">Erstellt von: {{ report.createdBy }}</div>
+    </div>
+
+    {# Table layout #}
+    <table class="layout-table">
+        <tr>
+            <td>
+                <div class="section-title">Patienteninformationen</div>
+                <table class="info-table">
+                    <tr>
+                        <td class="label">Name:</td>
+                        <td class="value">{{ report.patient.name }} {{ report.patient.surname }}</td>
+                    </tr>
+                    <tr>
+                        <td class="label">Geburtsdatum:</td>
+                        <td class="value">{{ report.patient.dateOfBirth|date('d.m.Y') }} </td>
+                    </tr>
+                    <tr>
+                        <td class="label">Krankenkasse:</td>
+                        <td class="value">{{ report.patient.healthInsurance.name }}</td>
+                    </tr>
+                </table>
+            </td>
+            <td>
+                <div class="section-title">Anschrift</div>
+                <table class="info-table">
+                    <tr>
+                        <td class="label">Adresse:</td>
+                        <td class="value">{{ report.patient.street }} {{ report.patient.streetNumber }}</td>
+                    </tr>
+                    <tr>
+                        <td class="label">Stadt:</td>
+                        <td class="value">{{ report.patient.zipcode}} {{ report.patient.city }}</td>
+                    </tr>
+                    <tr>
+                        <td class="label">Telefon:</td>
+                        <td class="value">{{ report.patient.telephone }}</td>
+                    </tr>
+                    <tr>
+                        <td class="label">E-Mail:</td>
+                        <td class="value">{{ report.patient.email }}</td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+    </table>
+
+    {# Treatment information #}
+    <div class="section">
+        <div class="section-title">Behandlungsinformationen</div>
+        <table class="info-table">
+            <tr>
+                <td class="label2">Behandlungsart:</td>
+                <td class="value">{{ report.treatment.type }}</td>
+            </tr>
+            <tr>
+                <td class="label2">Rezept vom:</td>
+                <td class="value">{{ report.treatment.prescription.date|date('d.m.Y')}}</td>
+            </tr>
+            <tr>
+                <td class="label2">Rezepttyp:</td>
+                <td class="value">{{ report.treatment.prescription.type }}</td>
+            </tr>
+        </table>
+    </div>
+
+    {# Report #}
+    <div class="section">
+        <div class="section-title">Therapiebericht</div>
+        <div class="notes-box">
+            {{ report.text }}
+        </div>
+    </div>
+</body>
+</html>

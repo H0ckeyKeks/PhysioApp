@@ -5,9 +5,11 @@ namespace App\Controller;
 use App\Entity\Patient;
 use App\Entity\TherapyReport;
 use App\Form\ReportType;
+use App\Repository\PracticeRepository;
 use App\Repository\TherapyReportRepository;
 use App\Repository\TreatmentRepository;
 use Doctrine\ORM\EntityManagerInterface;
+use Knp\Snappy\Pdf;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -159,5 +161,51 @@ final class ReportController extends AbstractController
         }
 
         return $this->redirectToRoute('app_report_index');
+    }
+
+    // ========== Create pdf ==========
+    #[Route('/report/{id}/pdf', name: 'app_report_pdf', methods: ['GET'])]
+    #[IsGranted("ROLE_USER")]
+    public function pdf(TherapyReport $report, Pdf $knpSnappyPdf, PracticeRepository $practiceRepository): Response
+    {
+        $practice = $practiceRepository->findOneBy([]);
+
+        if(!$practice){
+            throw $this->createNotFoundException('Praxisdaten nicht gefunden');
+        }
+
+        if(!$report){
+            throw $this->createNotFoundException('Bericht nicht gefunden');
+        }
+
+        // Render html from template
+        $html = $this->renderView('report/pdf.html.twig', [
+            'report' => $report,
+            'practice' =>$practice,
+        ]);
+
+        // Render footer
+        $footerHtml = $this->renderView('report/pdf_footer.html.twig', [
+            'practice' => $practice,
+        ]);
+
+
+        // Generate pdf
+        $pdfContent = $knpSnappyPdf->getOutputFromHtml($html, [
+            'encoding' => 'UTF-8',
+            'margin-top' => 10,
+            'margin-right' => 10,
+            'margin-bottom' => 25,
+            'margin-left' => 10,
+            'footer-html' => $footerHtml,
+            'footer-spacing' => 5,
+            'footer-line' => true,       // Line above footer
+        ]);
+
+        // Return pdf
+        return new Response($pdfContent, 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'inline; filename="bericht-' . $report->getPatient()->getSurname() . $report->getCreatedAt()->format('Y-m-d') . '.pdf"',
+        ]);
     }
 }

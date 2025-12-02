@@ -54,6 +54,9 @@
                             <a href="{{ path('app_invoice_show', {id: invoice.id}) }}" class="btn btn-sm btn-info">
                                 <i class="bi bi-eye"></i>
                             </a>
+                            <a href="{{ path('app_invoice_pdf', {id: invoice.id}) }}" class="btn btn-sm btn-info" target="blank">
+                                <i class="bi bi-printer"></i>
+                            </a>
                         </td>
                     </tr>
                 {% else %}
